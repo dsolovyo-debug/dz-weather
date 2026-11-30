@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DZ Weather — Drop Zone Jumpability Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2a313d;
+      --text: #eef1f6;
+      --muted: #939dae;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+    }
+    button { cursor: pointer; font-weight: 500; transition: background 0.15s; }
+    button:hover { background: var(--surface-2); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { opacity: 0.9; }
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .search-bar input { flex: 1; min-width: 180px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .dz-title { font-weight: 700; font-size: 1.05rem; }
+    .dz-sub { font-size: 0.78rem; color: var(--muted); }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge.go { color: var(--green); background: var(--green-bg); border: 1px solid rgba(16,185,129,0.3); }
+    .badge.caution { color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.3); }
+    .badge.nogo { color: var(--red); background: var(--red-bg); border: 1px solid rgba(239,68,68,0.3); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .metric {
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .metric-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric-val { font-size: 0.98rem; font-weight: 600; margin-top: 2px; }
+    .metric-sub { font-size: 0.75rem; color: var(--muted); }
+    .forecast-strip {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .forecast-title { font-size: 0.74rem; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .hours {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .hour-cell {
+      background: var(--surface-2);
+      border-radius: 5px;
+      padding: 5px 3px;
+      font-size: 0.72rem;
+    }
+    .hour-time { color: var(--muted); font-weight: 600; }
+    .hour-wind { font-weight: 700; margin: 2px 0; }
+    .hour-cloud { color: var(--muted); font-size: 0.68rem; }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .card-foot a { color: var(--accent); text-decoration: none; }
+    .card-foot a:hover { text-decoration: underline; }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 0.85rem;
+    }
+    .icon-btn:hover { color: var(--red); background: transparent; }
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      max-width: 420px;
+      width: 92%;
+      margin: auto;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .modal-grid { display: grid; gap: 10px; margin: 14px 0; }
+    .modal-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-row label { font-size: 0.85rem; color: var(--muted); }
+    .modal-row input { width: 100px; text-align: right; }
+    .status-bar { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+    .warn-text { color: var(--amber); }
+    .bad-text { color: var(--red); }
+    .good-text { color: var(--green); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>DZ Weather</h1>
+      <p>Live METAR + Aviation Forecast for Drop Zone Jumpability</p>
+    </div>
+    <div class="controls">
+      <button id="unitToggle" title="Switch Wind Units">Units: MPH</button>
+      <button id="settingsBtn">Limits</button>
+      <button id="refreshBtn" class="primary">Refresh All</button>
+    </div>
+  </header>
+
+  <form class="search-bar" id="addForm">
+    <input type="text" id="stationInput" placeholder="ICAO code (e.g., KASH, KBOS) or City, State (e.g., Sebastian, FL)" required />
+    <input type="text" id="labelInput" placeholder="Optional DZ Name (e.g., Skydive Sebastian)" />
+    <button type="submit" class="primary">+ Add Drop Zone</button>
+  </form>
+
+  <div class="status-bar" id="statusBar">Loading drop zone weather...</div>
+  <main class="grid" id="dzGrid"></main>
+
+  <dialog id="settingsModal">
+    <h3>Jumpability Limits</h3>
+    <div class="modal-grid">
+      <div class="modal-row">
+        <label for="maxWind">Max Steady Wind (<span class="unit-lbl">mph</span>)</label>
+        <input type="number" id="maxWind" min="1" max="60" />
+      </div>
+      <div class="modal-row">
+        <label for="maxGust">Max Wind Gust (<span class="unit-lbl">mph</span>)</label>
+        <input type="number" id="maxGust" min="1" max="80" />
+      </div>
+      <div class="modal-row">
+        <label for="minBase">Min Cloud Base / Ceiling (ft AGL)</label>
+        <input type="number" id="minBase" step="500" min="500" max="20000" />
+      </div>
+      <div class="modal-row">
+        <label for="maxPrecip">Max Precip Probability (%)</label>
+        <input type="number" id="maxPrecip" min="0" max="100" />
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
+      <button type="button" id="resetDefaultsBtn">Reset Defaults</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="closeModalBtn">Cancel</button>
+        <button type="button" id="saveSettingsBtn" class="primary">Save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const DEFAULT_DZS = [
+      { icao: "KASH", name: "Skydive Pepperell", state: "NH" },
+      { icao: "KLZD", name: "Skydive Danielson", state: "CT" },
+      { icao: "KDAW", name: "Skydive New England", state: "NH" },
+      { icao: "KORE", name: "Jumptown", state: "MA" },
+      { icao: "KBDL", name: "CPI (Ellington / Bradley)", state: "CT" }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      unit: "mph", // "mph" or "kt"
+      maxWindMph: 16,
+      maxGustMph: 22,
+      minBaseFt: 4500,
+      maxPrecipPct: 25
+    };
+
+    let dzList = JSON.parse(localStorage.getItem("dz_weather_list")) || DEFAULT_DZS;
+    let settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem("dz_weather_settings")) || {}) };
+
+    function saveState() {
+      localStorage.setItem("dz_weather_list", JSON.stringify(dzList));
+      localStorage.setItem("dz_weather_settings", JSON.stringify(settings));
+    }
+
+    function fmtWind(mphVal) {
+      if (mphVal == null || isNaN(mphVal)) return "—";
+      if (settings.unit === "kt") return Math.round(mphVal * 0.868976) + " kt";
+      return Math.round(mphVal) + " mph";
+    }
+
+    function cToF(c) {
+      return c == null ? null : Math.round((c * 9) / 5 + 32);
+    }
+
+    function mToFt(m) {
+      return m == null ? null : Math.round(m * 3.28084);
+    }
+
+    function degToCompass(deg) {
+      if (deg == null || isNaN(deg)) return "VRB";
+      const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+      return dirs[Math.round(deg / 22.5) % 16];
+    }
+
+    // Estimate Lifting Condensation Level (cloud base AGL in ft) from Temp & Dewpoint in C
+    function estimateCloudBaseFt(tempC, dewC) {
+      if (tempC == null || dewC == null) return null;
+      const spreadF = (tempC - dewC) * 1.8;
+      return Math.max(200, Math.round((spreadF / 4.4) * 1000 / 100) * 100);
+    }
+
+    async function fetchStationMeta(icao) {
+      const res = await fetch(`https://api.weather.gov/stations/${icao}`);
+      if (!res.ok) throw new Error(`Station ${icao} not found on NWS`);
+      const data = await res.json();
+      const [lon, lat] = data.geometry.coordinates;
+      const name = data.properties.name || icao;
+      const stateMatch = name.match(/,\s*([A-Z]{2})/);
+      return { icao, stationName: name, lat, lon, state: stateMatch ? stateMatch[1] : "" };
+    }
+
+    async function geocodeCityToNearestStation(query) {
+      const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`);
+      const geoData = await geoRes.json();
+      if (!geoData.results || !geoData.results.length) throw new Error(`Location "${query}" not found`);
+      const place = geoData.results[0];
+      const ptRes = await fetch(`https://api.weather.gov/points/${place.latitude.toFixed(4)},${place.longitude.toFixed(4)}`);
+      if (!ptRes.ok) throw new Error(`No NWS aviation stations near ${place.name}`);
+      const ptData = await ptRes.json();
+      const stListRes = await fetch(ptData.properties.observationStations);
+      const stList = await stListRes.json();
+      if (!stList.features || !stList.features.length) throw new Error(`No observation stations near ${place.name}`);
+      const nearest = stList.features[0].properties.stationIdentifier;
+      return { icao: nearest, defaultLabel: `${place.name}${place.admin1 ? ", " + place.admin1 : ""}` };
+    }
+
+    async function fetchStationWeather(dz) {
+      const meta = await fetchStationMeta(dz.icao);
+      const [obsRes, meteoRes] = await Promise.all([
+        fetch(`https://api.weather.gov/stations/${dz.icao}/observations/latest`),
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${meta.lat}&longitude=${meta.lon}&hourly=temperature_2m,dew_point_2m,precipitation_probability,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=mph&temperature_unit=fahrenheit&forecast_days=2&timezone=auto`)
+      ]);
+
+      let obs = null;
+      if (obsRes.ok) {
+        const obsJson = await obsRes.json();
+        obs = obsJson.properties;
+      }
+      const meteo = meteoRes.ok ? await meteoRes.json() : null;
+      return { dz, meta, obs, meteo };
+    }
+
+    function parseCloudLayers(obs) {
+      if (!obs || !obs.cloudLayers || !obs.cloudLayers.length) {
+        return { lowestFt: null, ceiling60Ft: null, summary: "Clear / SKC" };
+      }
+      let lowestFt = null;
+      let ceiling60Ft = null; // BKN (5/8-7/8 -> >=60%) or OVC (8/8)
+      const parts = [];
+
+      for (const layer of obs.cloudLayers) {
+        const amt = layer.amount; // FEW, SCT, BKN, OVC, CLR, SKC
+        const ft = layer.base && layer.base.value != null ? mToFt(layer.base.value) : null;
+        if (amt === "CLR" || amt === "SKC") {
+          parts.push("Clear");
+          continue;
+        }
+        if (ft != null) {
+          if (lowestFt === null || ft < lowestFt) lowestFt = ft;
+          if ((amt === "BKN" || amt === "OVC") && (ceiling60Ft === null || ft < ceiling60Ft)) {
+            ceiling60Ft = ft;
+          }
+          parts.push(`${amt} ${ft.toLocaleString()} ft`);
+        } else {
+          parts.push(amt);
+        }
+      }
+      return { lowestFt, ceiling60Ft, summary: parts.join(", ") || "Clear" };
+    }
+
+    function evaluateJumpability({ windMph, gustMph, baseFt, precipPct }) {
+      const reasons = [];
+      let level = "go";
+
+      if (windMph != null) {
+        if (windMph > settings.maxWindMph * 1.25) { level = "nogo"; reasons.push("High wind"); }
+        else if (windMph > settings.maxWindMph) { if (level !== "nogo") level = "caution"; reasons.push("Wind > limit"); }
+      }
+      if (gustMph != null) {
+        if (gustMph > settings.maxGustMph * 1.2) { level = "nogo"; reasons.push("Severe gusts"); }
+        else if (gustMph > settings.maxGustMph) { if (level !== "nogo") level = "caution"; reasons.push("Gusts > limit"); }
+      }
+      if (baseFt != null) {
+        if (baseFt < 2500) { level = "nogo"; reasons.push("Low ceiling"); }
+        else if (baseFt < settings.minBaseFt) { if (level !== "nogo") level = "caution"; reasons.push("Clouds < limit"); }
+      }
+      if (precipPct != null) {
+        if (precipPct >= 60) { level = "nogo"; reasons.push("Likely precip"); }
+        else if (precipPct > settings.maxPrecipPct) { if (level !== "nogo") level = "caution"; reasons.push("Precip risk"); }
+      }
+
+      const label = level === "go" ? "JUMPABLE" : level === "caution" ? "MARGINAL" : "NO-GO";
+      return { level, label, reasons };
+    }
+
+    function renderCard(data) {
+      const { dz, meta, obs, meteo } = data;
+      // NWS windSpeed/windGust are in km/h by default -> convert to mph (* 0.621371)
+      let windMph = obs && obs.windSpeed && obs.windSpeed.value != null ? obs.windSpeed.value * 0.621371 : null;
+      let gustMph = obs && obs.windGust && obs.windGust.value != null ? obs.windGust.value * 0.621371 : null;
+      let windDir = obs && obs.windDirection && obs.windDirection.value != null ? obs.windDirection.value : null;
+      let tempF = obs && obs.temperature && obs.temperature.value != null ? cToF(obs.temperature.value) : null;
+      let dewF = obs && obs.dewpoint && obs.dewpoint.value != null ? cToF(obs.dewpoint.value) : null;
+
+      const clouds = parseCloudLayers(obs);
+      let currentCloudPct = null;
+      let currentPrecipPct = null;
+      let estBaseFt = obs && obs.temperature && obs.dewpoint
+        ? estimateCloudBaseFt(obs.temperature.value, obs.dewpoint.value)
+        : null;
+
+      // Find current hour index in Open-Meteo
+      let hourlyCells = [];
+      if (meteo && meteo.hourly) {
+        const now = new Date();
+        const times = meteo.hourly.time;
+        let idx = times.findIndex(t => new Date(t) >= now);
+        if (idx < 0) idx = 0;
+
+        currentCloudPct = meteo.hourly.cloud_cover[idx];
+        currentPrecipPct = meteo.hourly.precipitation_probability[idx];
+
+        if (windMph == null) windMph = meteo.hourly.wind_speed_10m[idx];
+        if (gustMph == null) gustMph = meteo.hourly.wind_gusts_10m[idx];
+        if (windDir == null) windDir = meteo.hourly.wind_direction_10m[idx];
+        if (tempF == null) tempF = Math.round(meteo.hourly.temperature_2m[idx]);
+        if (dewF == null) dewF = Math.round(meteo.hourly.dew_point_2m[idx]);
+
+        for (let i = idx; i < Math.min(idx + 18, times.length); i += 3) {
+          const dt = new Date(times[i]);
+          const hrStr = dt.toLocaleTimeString([], { hour: "numeric" });
+          const w = meteo.hourly.wind_speed_10m[i];
+          const g = meteo.hourly.wind_gusts_10m[i];
+          const cc = meteo.hourly.cloud_cover[i];
+          const pp = meteo.hourly.precipitation_probability[i];
+          const tC = (meteo.hourly.temperature_2m[i] - 32) * 5 / 9;
+          const dC = (meteo.hourly.dew_point_2m[i] - 32) * 5 / 9;
+          const bFt = estimateCloudBaseFt(tC, dC);
+          hourlyCells.push(`
+            <div class="hour-cell">
+              <div class="hour-time">${hrStr}</div>
+              <div class="hour-wind">${Math.round(settings.unit === "kt" ? w * 0.869 : w)}/${Math.round(settings.unit === "kt" ? g * 0.869 : g)}</div>
+              <div class="hour-cloud">${cc}% · ${bFt ? (bFt/1000).toFixed(1) + "k" : "—"}</div>
+              <div class="hour-cloud">${pp}%💧</div>
+            </div>
+          `);
+        }
+      }
+
+      const effectiveBaseFt = clouds.ceiling60Ft || clouds.lowestFt || estBaseFt;
+      const status = evaluateJumpability({
+        windMph,
+        gustMph,
+        baseFt: effectiveBaseFt,
+        precipPct: currentPrecipPct
+      });
+
+      const obsTime = obs && obs.timestamp
+        ? new Date(obs.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : "Forecast";
+
+      const stateCode = dz.state || meta.state || "US";
+      const usairnetUrl = `https://www.usairnet.com/cgi-bin/launch/code.cgi?Submit=Go&sta=${dz.icao}&state=${stateCode}`;
+
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-head">
+          <div>
+            <div class="dz-title">${dz.name} <span style="color:var(--muted);font-weight:500;">(${dz.icao})</span></div>
+            <div class="dz-sub">${meta.stationName} · Updated ${obsTime}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="badge ${status.level}" title="${status.reasons.join(', ') || 'Within limits'}">${status.label}</span>
+            <button class="icon-btn" data-remove="${dz.icao}" title="Remove DZ">✕</button>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Wind / Gust</div>
+            <div class="metric-val ${windMph > settings.maxWindMph || gustMph > settings.maxGustMph ? 'warn-text' : ''}">
+              ${fmtWind(windMph)} <span style="color:var(--muted);font-weight:400;">G</span> ${fmtWind(gustMph)}
+            </div>
+            <div class="metric-sub">Dir: ${degToCompass(windDir)} (${windDir != null ? Math.round(windDir) + "°" : "—"})</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Cloud Base / Ceiling</div>
+            <div class="metric-val ${effectiveBaseFt && effectiveBaseFt < settings.minBaseFt ? 'warn-text' : ''}">
+              ${clouds.lowestFt ? clouds.lowestFt.toLocaleString() + " ft" : (estBaseFt ? "~" + estBaseFt.toLocaleString() + " ft" : "Clear")}
+            </div>
+            <div class="metric-sub">
+              @≥60%: ${clouds.ceiling60Ft ? clouds.ceiling60Ft.toLocaleString() + " ft" : "None"} · Cover: ${currentCloudPct != null ? currentCloudPct + "%" : "—"}
+            </div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Temp / Dew Point</div>
+            <div class="metric-val">${tempF != null ? tempF + "°F" : "—"} <span style="color:var(--muted);font-weight:400;">/ ${dewF != null ? dewF + "°F" : "—"}</span></div>
+            <div class="metric-sub">${clouds.summary}</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Precipitation</div>
+            <div class="metric-val ${currentPrecipPct > settings.maxPrecipPct ? 'warn-text' : ''}">
+              ${currentPrecipPct != null ? currentPrecipPct + "% chance" : "—"}
+            </div>
+            <div class="metric-sub">${status.reasons.length ? status.reasons.join(" · ") : "All parameters nominal"}</div>
+          </div>
+        </div>
+
+        <div class="forecast-strip">
+          <div class="forecast-title">
+            <span>Next 18h (Wind/Gust · Cover/Base · Precip)</span>
+          </div>
+          <div class="hours">${hourlyCells.join("")}</div>
+        </div>
+
+        <div class="card-foot">
+          <span>RAW: ${obs && obs.rawMessage ? obs.rawMessage.slice(0, 38) + (obs.rawMessage.length > 38 ? "…" : "") : "N/A"}</span>
+          <a href="${usairnetUrl}" target="_blank" rel="noopener noreferrer">USAirNet ↗</a>
+        </div>
+      `;
+      return card;
+    }
+
+    async function loadAll() {
+      const grid = document.getElementById("dzGrid");
+      const statusBar = document.getElementById("statusBar");
+      statusBar.textContent = `Refreshing ${dzList.length} drop zones...`;
+      grid.innerHTML = "";
+
+      const results = await Promise.allSettled(dzList.map(dz => fetchStationWeather(dz)));
+      let okCount = 0;
+      results.forEach((res, idx) => {
+        if (res.status === "fulfilled") {
+          okCount++;
+          grid.appendChild(renderCard(res.value));
+        } else {
+          const dz = dzList[idx];
+          const errCard = document.createElement("article");
+          errCard.className = "card";
+          errCard.innerHTML = `
+            <div class="card-head">
+              <div>
+                <div class="dz-title">${dz.name} (${dz.icao})</div>
+                <div class="dz-sub bad-text">Failed to load: ${res.reason.message}</div>
+              </div>
+              <button class="icon-btn" data-remove="${dz.icao}" title="Remove DZ">✕</button>
+            </div>
+          `;
+          grid.appendChild(errCard);
+        }
+      });
+      statusBar.textContent = `Showing ${okCount}/${dzList.length} drop zones · Last checked ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    document.getElementById("dzGrid").addEventListener("click", (e) => {
+      const icao = e.target.getAttribute("data-remove");
+      if (!icao) return;
+      dzList = dzList.filter(d => d.icao !== icao);
+      saveState();
+      loadAll();
+    });
+
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawQuery = document.getElementById("stationInput").value.trim();
+      const customLabel = document.getElementById("labelInput").value.trim();
+      if (!rawQuery) return;
+
+      const statusBar = document.getElementById("statusBar");
+      statusBar.textContent = `Searching "${rawQuery}"...`;
+
+      try {
+        let icao = rawQuery.toUpperCase();
+        let name = customLabel;
+
+        if (/^[A-Z]{4}$/.test(icao)) {
+          const meta = await fetchStationMeta(icao);
+          if (!name) name = meta.stationName;
+        } else {
+          const resolved = await geocodeCityToNearestStation(rawQuery);
+          icao = resolved.icao;
+          if (!name) name = resolved.defaultLabel;
+        }
+
+        if (dzList.some(d => d.icao === icao)) {
+          statusBar.textContent = `${icao} is already on your dashboard.`;
+          return;
+        }
+
+        const meta = await fetchStationMeta(icao);
+        dzList.push({ icao, name, state: meta.state || "US" });
+        saveState();
+        document.getElementById("stationInput").value = "";
+        document.getElementById("labelInput").value = "";
+        loadAll();
+      } catch (err) {
+        statusBar.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    document.getElementById("unitToggle").addEventListener("click", () => {
+      settings.unit = settings.unit === "mph" ? "kt" : "mph";
+      document.getElementById("unitToggle").textContent = `Units: ${settings.unit.toUpperCase()}`;
+      saveState();
+      loadAll();
+    });
+
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      const factor = settings.unit === "kt" ? 0.868976 : 1;
+      document.querySelectorAll(".unit-lbl").forEach(el => el.textContent = settings.unit);
+      document.getElementById("maxWind").value = Math.round(settings.maxWindMph * factor);
+      document.getElementById("maxGust").value = Math.round(settings.maxGustMph * factor);
+      document.getElementById("minBase").value = settings.minBaseFt;
+      document.getElementById("maxPrecip").value = settings.maxPrecipPct;
+      modal.showModal();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.close());
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const invFactor = settings.unit === "kt" ? 1 / 0.868976 : 1;
+      settings.maxWindMph = Number(document.getElementById("maxWind").value) * invFactor;
+      settings.maxGustMph = Number(document.getElementById("maxGust").value) * invFactor;
+      settings.minBaseFt = Number(document.getElementById("minBase").value);
+      settings.maxPrecipPct = Number(document.getElementById("maxPrecip").value);
+      saveState();
+      modal.close();
+      loadAll();
+    });
+
+    document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
+      dzList = [...DEFAULT_DZS];
+      settings = { ...DEFAULT_SETTINGS };
+      saveState();
+      modal.close();
+      loadAll();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadAll);
+
+    // Init
+    document.getElementById("unitToggle").textContent = `Units: ${settings.unit.toUpperCase()}`;
+    loadAll();
+  </script>
+</body>
+</html>
