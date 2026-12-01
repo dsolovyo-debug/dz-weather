@@ -807,8 +807,8 @@
     const DEFAULT_DZS = [
       { icao: "KASH", name: "Skydive Pepperell", state: "NH", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" },
       { icao: "KLZD", name: "Skydive Danielson", state: "CT", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "https://dzm.burblesoft.com/jmp?dz_id=4661&columns=6&font_size=14&display_menu=1" },
-      { icao: "KDAW", name: "Skydive New England", state: "NH", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" },
-      { icao: "KORE", name: "Jumptown", state: "MA", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" },
+      { icao: "KDAW", name: "Skydive New England", state: "NH", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "https://dzm.burblesoft.com/jmp?dz_id=2921&columns=6&font_size=14&display_menu=1" },
+      { icao: "KORE", name: "Jumptown", state: "MA", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "https://dzm.burblesoft.com/jmp?dz_id=417&columns=6&font_size=14&display_menu=1" },
       { icao: "KBDL", name: "CPI (Ellington / Bradley)", state: "CT", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" }
     ];
 
@@ -837,7 +837,7 @@
           state: d.state || (def ? def.state : "US"),
           openDays: Array.isArray(d.openDays) ? d.openDays : ALL_DAYS,
           seasonalClosed: !!d.seasonalClosed,
-          manifestUrl: d.manifestUrl !== undefined ? d.manifestUrl : (def ? def.manifestUrl : "")
+          manifestUrl: (d.manifestUrl && d.manifestUrl.trim()) ? d.manifestUrl : (def ? def.manifestUrl : "")
         };
       });
     }
@@ -1642,18 +1642,10 @@
       ).join("");
 
       const hasManifest = !!(dz.manifestUrl && dz.manifestUrl.trim());
-      const manifestIsOpen = !!manifestOpenByIcao[dz.icao];
       const manifestBtnHtml = hasManifest
-        ? `<button type="button" class="manifest-toggle-btn" data-manifest="${dz.icao}">${manifestIsOpen ? "Hide Loads" : "Live Loads"}</button>`
+        ? `<a class="manifest-toggle-btn" href="${escHtml(dz.manifestUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Live Loads ↗</a>`
         : "";
-      const manifestDrawerHtml = hasManifest ? `
-        <div class="manifest-drawer ${manifestIsOpen ? "open" : ""}">
-          <div class="manifest-drawer-head">
-            <span>Live Manifest Board (${escHtml(dz.name)})</span>
-            <a href="${escHtml(dz.manifestUrl)}" target="_blank" rel="noopener noreferrer">Open Fullscreen ↗</a>
-          </div>
-          ${manifestIsOpen ? `<iframe class="manifest-frame" src="${escHtml(dz.manifestUrl)}" title="${escHtml(dz.name)} Live Manifest" loading="lazy"></iframe>` : ""}
-        </div>` : "";
+      const manifestDrawerHtml = "";
 
       const aloftHtml = aloftHr ? (() => {
         const hasUppers = aloftHr.w3kMph != null || aloftHr.w5kMph != null || aloftHr.w14kMph != null;
