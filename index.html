@@ -7,8 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DZ Weather" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1115'/%3E%3Cpath d='M12 28c0-10 9-18 20-18s20 8 20 18H12z' fill='%2310b981'/%3E%3Cpath d='M16 28l16 18 16-18' fill='none' stroke='%2393c5fd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='49' r='4' fill='%23eef1f6'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22DZ%20Weather%20%E2%80%94%20Jumpability%22%2C%22short_name%22%3A%22DZ%20Weather%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1115%22%2C%22theme_color%22%3A%22%230f1115%22%7D" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
   <title>DZ Weather — 9a–6p Jumpability</title>
   <style>
     :root {
@@ -54,6 +56,8 @@
       border-bottom: 1px solid var(--border);
       margin-bottom: 12px;
     }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; border: 1px solid var(--border); }
     .brand h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
     .brand p { font-size: 0.78rem; color: var(--muted); }
     .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -661,8 +665,11 @@
 <body>
   <header>
     <div class="brand">
-      <h1>DZ Weather</h1>
-      <p>9:00 AM – 6:00 PM Jumpability, Uppers &amp; Live Manifest</p>
+      <img class="brand-icon" src="./icon-192.png" alt="DZ Weather" />
+      <div>
+        <h1>DZ Weather</h1>
+        <p>9:00 AM – 6:00 PM Jumpability, Uppers &amp; Live Manifest</p>
+      </div>
     </div>
     <div class="controls">
       <button id="unitToggle" title="Switch Wind Units">MPH</button>

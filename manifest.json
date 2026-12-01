@@ -1,0 +1,24 @@
+{
+  "name": "DZ Weather \u2014 Jumpability",
+  "short_name": "DZ Weather",
+  "description": "9:00 AM \u2013 6:00 PM skydiving drop zone jumpability, winds aloft, and live manifest dashboard.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
