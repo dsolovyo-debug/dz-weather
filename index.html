@@ -29,6 +29,8 @@
       --red-bg: rgba(239, 68, 68, 0.14);
       --red-bd: rgba(239, 68, 68, 0.42);
       --cyan: #38bdf8;
+      --dark-hr-bg: rgba(100, 116, 139, 0.12);
+      --dark-hr-bd: rgba(100, 116, 139, 0.34);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -69,6 +71,43 @@
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     button.primary:hover { opacity: 0.92; }
     button.active-toggle { background: rgba(59, 130, 246, 0.18); border-color: var(--accent); color: #93c5fd; }
+
+    /* Radar Drawer */
+    .radar-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .radar-panel.open { display: block; }
+    .radar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .radar-tabs { display: flex; gap: 6px; align-items: center; }
+    .radar-tab {
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .radar-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .radar-frame {
+      width: 100%;
+      height: 360px;
+      border: none;
+      display: block;
+      background: #0b0e14;
+    }
 
     /* Search / Add bar */
     .search-bar {
@@ -178,6 +217,7 @@
       border-radius: 10px;
       overflow: hidden;
     }
+    .card.dz-closed { opacity: 0.72; }
 
     /* Collapsible Header */
     .card-head {
@@ -228,12 +268,10 @@
       text-overflow: ellipsis;
       margin-top: 2px;
     }
-    .window-pill {
-      color: var(--green);
-      font-weight: 600;
-    }
+    .window-pill { color: var(--green); font-weight: 600; }
     .window-pill.caution { color: var(--amber); }
     .window-pill.nogo { color: var(--muted); }
+    .drive-tag { color: #cbd5e1; font-weight: 500; }
 
     .alert-pill {
       font-size: 0.65rem;
@@ -245,11 +283,21 @@
       border: 1px solid var(--red-bd);
       white-space: nowrap;
     }
+    .closed-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      white-space: nowrap;
+    }
 
     .head-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -258,6 +306,7 @@
       display: flex;
       gap: 3px;
       align-items: center;
+      margin-right: 4px;
     }
     .mini-dot {
       width: 8px;
@@ -267,6 +316,7 @@
     .mini-dot.go { background: var(--green); }
     .mini-dot.caution { background: var(--amber); }
     .mini-dot.nogo { background: var(--red); }
+    .mini-dot.dark { background: #334155; }
 
     .badge {
       font-size: 0.72rem;
@@ -285,10 +335,11 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 4px 6px;
+      padding: 4px 5px;
       font-size: 0.85rem;
     }
-    .icon-btn:hover { color: var(--red); background: transparent; }
+    .icon-btn:hover { color: var(--text); background: transparent; }
+    .icon-btn.danger:hover { color: var(--red); }
 
     /* Collapsible Body */
     .card-body {
@@ -325,8 +376,53 @@
       margin-bottom: 8px;
     }
     .metar-bar strong { color: var(--text); }
+    .metar-links {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
     .metar-bar a { color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
     .metar-bar a:hover { text-decoration: underline; }
+    .manifest-toggle-btn {
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border-radius: 5px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--green-bd);
+      color: var(--green);
+    }
+    .manifest-toggle-btn:hover { background: rgba(16, 185, 129, 0.24); }
+
+    /* Live Manifest Drawer */
+    .manifest-drawer {
+      display: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      background: #0b0e14;
+    }
+    .manifest-drawer.open { display: block; }
+    .manifest-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .manifest-drawer-head a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .manifest-frame {
+      width: 100%;
+      height: 360px;
+      border: none;
+      display: block;
+      background: #fff;
+    }
 
     /* Winds Aloft & Exit Temp Strip */
     .aloft-bar {
@@ -389,27 +485,12 @@
       transition: transform 0.12s, box-shadow 0.12s;
     }
     .h-col:hover { transform: translateY(-1px); }
-    .h-col.selected-hr {
-      box-shadow: 0 0 0 2px var(--cyan);
-    }
-    .h-col.go {
-      background: var(--green-bg);
-      border-color: var(--green-bd);
-      border-top-color: var(--green);
-    }
-    .h-col.caution {
-      background: var(--amber-bg);
-      border-color: var(--amber-bd);
-      border-top-color: var(--amber);
-    }
-    .h-col.nogo {
-      background: var(--red-bg);
-      border-color: var(--red-bd);
-      border-top-color: var(--red);
-    }
-    .h-col.past {
-      opacity: 0.45;
-    }
+    .h-col.selected-hr { box-shadow: 0 0 0 2px var(--cyan); }
+    .h-col.go { background: var(--green-bg); border-color: var(--green-bd); border-top-color: var(--green); }
+    .h-col.caution { background: var(--amber-bg); border-color: var(--amber-bd); border-top-color: var(--amber); }
+    .h-col.nogo { background: var(--red-bg); border-color: var(--red-bd); border-top-color: var(--red); }
+    .h-col.dark { background: var(--dark-hr-bg); border-color: var(--dark-hr-bd); border-top-color: #64748b; opacity: 0.58; }
+    .h-col.past { opacity: 0.45; }
 
     .h-time {
       font-size: 0.78rem;
@@ -429,6 +510,7 @@
     .h-col.go .h-tag { color: var(--green); background: rgba(16,185,129,0.2); }
     .h-col.caution .h-tag { color: var(--amber); background: rgba(245,158,11,0.2); }
     .h-col.nogo .h-tag { color: var(--red); background: rgba(239,68,68,0.2); }
+    .h-col.dark .h-tag { color: #94a3b8; background: rgba(148,163,184,0.2); }
 
     .h-metric {
       background: rgba(15, 17, 21, 0.48);
@@ -447,10 +529,7 @@
       color: var(--text);
       margin-top: 1px;
     }
-    .h-sub {
-      font-size: 0.66rem;
-      color: var(--muted);
-    }
+    .h-sub { font-size: 0.66rem; color: var(--muted); }
     .h-reason {
       font-size: 0.63rem;
       font-weight: 600;
@@ -462,6 +541,7 @@
     .h-col.go .h-reason { color: var(--green); }
     .h-col.caution .h-reason { color: var(--amber); }
     .h-col.nogo .h-reason { color: var(--red); }
+    .h-col.dark .h-reason { color: #94a3b8; }
     .turb-flag { color: var(--amber); font-weight: 700; }
 
     /* Weekend Side-by-Side Grid */
@@ -484,46 +564,29 @@
       transition: border-color 0.15s;
     }
     .wk-day:hover { border-color: var(--accent); }
-    .wk-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
+    .wk-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .wk-label { font-weight: 700; font-size: 0.86rem; }
     .wk-meta { font-size: 0.74rem; color: var(--muted); }
-    .wk-strip {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 3px;
-      margin-top: 2px;
-    }
-    .wk-bar {
-      height: 14px;
-      border-radius: 2px;
-    }
+    .wk-strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: 2px; }
+    .wk-bar { height: 14px; border-radius: 2px; }
     .wk-bar.go { background: var(--green); }
     .wk-bar.caution { background: var(--amber); }
     .wk-bar.nogo { background: var(--red); }
+    .wk-bar.dark { background: #334155; }
 
-    /* Modal */
+    /* Modals */
     dialog {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 18px;
-      max-width: 420px;
+      max-width: 440px;
       width: 92%;
       margin: auto;
     }
     dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
-    .preset-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     .preset-btn {
       flex: 1;
       min-width: 100px;
@@ -538,7 +601,28 @@
     .modal-grid { display: grid; gap: 10px; margin: 14px 0; }
     .modal-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .modal-row label { font-size: 0.84rem; color: var(--muted); }
-    .modal-row input { width: 96px; text-align: right; }
+    .modal-row input[type="number"] { width: 96px; text-align: right; }
+    .modal-field { display: flex; flex-direction: column; gap: 4px; }
+    .modal-field label { font-size: 0.78rem; color: var(--muted); }
+    .modal-field input[type="text"], .modal-field input[type="url"] { width: 100%; }
+    .days-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 4px; }
+    .day-chk {
+      padding: 6px 2px;
+      font-size: 0.72rem;
+      text-align: center;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .day-chk.on {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--green-bd);
+      color: var(--green);
+      font-weight: 700;
+    }
+    .home-row { display: flex; gap: 6px; margin-top: 4px; }
+    .home-row input { flex: 1; }
 
     /* Toast */
     .toast {
@@ -558,21 +642,19 @@
       transition: opacity 0.2s, transform 0.2s;
       z-index: 999;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .bad-text { color: var(--red); }
 
     @media (max-width: 640px) {
       body { padding: 10px; }
       .controls { width: 100%; justify-content: space-between; gap: 5px; }
-      .controls button { padding: 6px 8px; font-size: 0.74rem; flex: 1; white-space: nowrap; }
+      .controls button { padding: 6px 7px; font-size: 0.72rem; flex: 1; white-space: nowrap; }
       .mini-strip { display: none; }
       .card-head { padding: 11px 12px; }
       .card-body { padding: 10px 12px 12px; }
       .weekend-grid { grid-template-columns: 1fr; padding: 10px 12px; }
+      .radar-frame, .manifest-frame { height: 300px; }
     }
   </style>
 </head>
@@ -580,15 +662,28 @@
   <header>
     <div class="brand">
       <h1>DZ Weather</h1>
-      <p>9:00 AM – 6:00 PM Hourly Jumpability &amp; Uppers Dashboard</p>
+      <p>9:00 AM – 6:00 PM Jumpability, Uppers &amp; Live Manifest</p>
     </div>
     <div class="controls">
-      <button id="unitToggle" title="Switch Wind Units">Units: MPH</button>
-      <button id="copySummaryBtn" title="Copy Day Summary for Group Chat">Copy Summary</button>
+      <button id="unitToggle" title="Switch Wind Units">MPH</button>
+      <button id="radarToggleBtn" title="Toggle Live Radar & Clouds">Radar</button>
+      <button id="copySummaryBtn" title="Copy Day Summary for Group Chat">Share</button>
       <button id="settingsBtn">Limits</button>
       <button id="refreshBtn" class="primary">Refresh</button>
     </div>
   </header>
+
+  <section id="radarPanel" class="radar-panel" aria-label="Live Weather Radar">
+    <div class="radar-head">
+      <div class="radar-tabs">
+        <button type="button" class="radar-tab active" data-radar-layer="radar">Radar</button>
+        <button type="button" class="radar-tab" data-radar-layer="clouds">Clouds</button>
+        <button type="button" class="radar-tab" data-radar-layer="wind">Wind</button>
+      </div>
+      <button type="button" class="link-btn" id="closeRadarBtn">Hide Map ✕</button>
+    </div>
+    <iframe id="radarFrame" class="radar-frame" title="Live Radar Map" loading="lazy"></iframe>
+  </section>
 
   <form class="search-bar" id="addForm">
     <input type="text" id="stationInput" placeholder="ICAO (e.g., KASH, KBOS) or City, State (e.g., Sebastian, FL)" required />
@@ -617,7 +712,7 @@
   <main class="dz-list" id="dzList"></main>
 
   <dialog id="settingsModal">
-    <h3>Jumpability Limits</h3>
+    <h3>Jumpability Limits &amp; Home Base</h3>
     <div class="preset-row" aria-label="Experience Presets">
       <button type="button" class="preset-btn" data-preset="student">Student / A-Lic</button>
       <button type="button" class="preset-btn" data-preset="intermediate">Intermediate</button>
@@ -640,6 +735,15 @@
         <label for="maxPrecip">Max Precip Probability (%)</label>
         <input type="number" id="maxPrecip" min="0" max="100" />
       </div>
+      <div class="modal-field" style="border-top:1px solid var(--border); padding-top:10px;">
+        <label for="homeLocInput">Home Location (for drive-time badges)</label>
+        <div class="home-row">
+          <input type="text" id="homeLocInput" placeholder="e.g., Needham, MA or 02492" />
+          <button type="button" id="setHomeBtn">Set</button>
+          <button type="button" id="clearHomeBtn" title="Clear Home">✕</button>
+        </div>
+        <span id="homeStatus" style="font-size:0.72rem; color:var(--muted);"></span>
+      </div>
     </div>
     <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
       <button type="button" id="resetDefaultsBtn">Reset Defaults</button>
@@ -650,6 +754,47 @@
     </div>
   </dialog>
 
+  <dialog id="editDzModal">
+    <h3 id="editDzTitle">Edit Drop Zone</h3>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label for="editDzName">Display Name</label>
+        <input type="text" id="editDzName" />
+      </div>
+      <div class="modal-field">
+        <label for="editDzManifest">Live Manifest URL (Burble / JumpRun / Custom)</label>
+        <input type="url" id="editDzManifest" placeholder="https://dzm.burblesoft.com/jmp?dz_id=..." />
+      </div>
+      <div class="modal-field">
+        <label>Operating Days (unselected days mark DZ Closed)</label>
+        <div class="days-picker" id="editDaysPicker">
+          <button type="button" class="day-chk" data-dow="0">Sun</button>
+          <button type="button" class="day-chk" data-dow="1">Mon</button>
+          <button type="button" class="day-chk" data-dow="2">Tue</button>
+          <button type="button" class="day-chk" data-dow="3">Wed</button>
+          <button type="button" class="day-chk" data-dow="4">Thu</button>
+          <button type="button" class="day-chk" data-dow="5">Fri</button>
+          <button type="button" class="day-chk" data-dow="6">Sat</button>
+        </div>
+      </div>
+      <div class="modal-row">
+        <label for="editDzSeasonal">Closed for Season (exclude from Best Bet)</label>
+        <input type="checkbox" id="editDzSeasonal" style="width:auto;" />
+      </div>
+      <div class="modal-row" style="border-top:1px solid var(--border); padding-top:10px;">
+        <label>Card Order</label>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="moveDzUpBtn">Move Up ↑</button>
+          <button type="button" id="moveDzDownBtn">Move Down ↓</button>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button type="button" id="cancelEditDzBtn">Cancel</button>
+      <button type="button" id="saveEditDzBtn" class="primary">Save DZ</button>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -657,13 +802,14 @@
     const END_HOUR = 18;   // 6:00 PM
     const FORECAST_DAYS = 7;
     const SNAPSHOT_KEY = "dz_weather_snapshot_v2";
+    const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
     const DEFAULT_DZS = [
-      { icao: "KASH", name: "Skydive Pepperell", state: "NH" },
-      { icao: "KLZD", name: "Skydive Danielson", state: "CT" },
-      { icao: "KDAW", name: "Skydive New England", state: "NH" },
-      { icao: "KORE", name: "Jumptown", state: "MA" },
-      { icao: "KBDL", name: "CPI (Ellington / Bradley)", state: "CT" }
+      { icao: "KASH", name: "Skydive Pepperell", state: "NH", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" },
+      { icao: "KLZD", name: "Skydive Danielson", state: "CT", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "https://dzm.burblesoft.com/jmp?dz_id=4661&columns=6&font_size=14&display_menu=1" },
+      { icao: "KDAW", name: "Skydive New England", state: "NH", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" },
+      { icao: "KORE", name: "Jumptown", state: "MA", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" },
+      { icao: "KBDL", name: "CPI (Ellington / Bradley)", state: "CT", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" }
     ];
 
     const DEFAULT_SETTINGS = {
@@ -671,7 +817,8 @@
       maxWindMph: 16,
       maxGustMph: 22,
       minBaseFt: 4500,
-      maxPrecipPct: 25
+      maxPrecipPct: 25,
+      homeLocation: null // { label, lat, lon }
     };
 
     const PRESETS = {
@@ -680,11 +827,25 @@
       experienced:  { maxWindMph: 22, maxGustMph: 28, minBaseFt: 3500, maxPrecipPct: 35 }
     };
 
-    let dzList = JSON.parse(localStorage.getItem("dz_weather_list")) || DEFAULT_DZS;
+    function normalizeDzList(raw) {
+      const list = Array.isArray(raw) && raw.length ? raw : DEFAULT_DZS;
+      return list.map(d => {
+        const def = DEFAULT_DZS.find(x => x.icao === d.icao);
+        return {
+          icao: d.icao,
+          name: d.name || (def ? def.name : d.icao),
+          state: d.state || (def ? def.state : "US"),
+          openDays: Array.isArray(d.openDays) ? d.openDays : ALL_DAYS,
+          seasonalClosed: !!d.seasonalClosed,
+          manifestUrl: d.manifestUrl !== undefined ? d.manifestUrl : (def ? def.manifestUrl : "")
+        };
+      });
+    }
+
+    let dzList = normalizeDzList(JSON.parse(localStorage.getItem("dz_weather_list")));
     let settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem("dz_weather_settings")) || {}) };
     let sortBestFirst = localStorage.getItem("dz_weather_sort_best") === "true";
 
-    // Map of ICAO -> true (open) / false (collapsed). Defaults to first DZ open, rest collapsed if never set.
     let openState = JSON.parse(localStorage.getItem("dz_weather_open_state"));
     if (!openState || typeof openState !== "object") {
       openState = {};
@@ -692,11 +853,14 @@
       localStorage.setItem("dz_weather_open_state", JSON.stringify(openState));
     }
 
-    // Default to Tomorrow if it's already past 6:00 PM local time
     let selectedDayOffset = new Date().getHours() > END_HOUR ? 1 : 0;
     let weekendMode = false;
-    let selectedHourByIcao = {}; // icao -> hour24 selected for aloft strip
-    let weatherCache = new Map(); // icao -> { dz, meta, obs, meteo, alerts } or { dz, error }
+    let selectedHourByIcao = {};
+    let manifestOpenByIcao = {};
+    let radarOpen = false;
+    let radarLayer = "radar";
+    let editingIcao = null;
+    let weatherCache = new Map();
     let lastUpdatedTs = null;
     let isShowingCachedFallback = false;
 
@@ -732,7 +896,7 @@
         if (Object.keys(entries).length > 0) {
           localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ savedAt: Date.now(), entries }));
         }
-      } catch (_) { /* ignore storage quota errors */ }
+      } catch (_) {}
     }
 
     function hydrateFromSnapshot() {
@@ -753,7 +917,7 @@
           isShowingCachedFallback = true;
           return true;
         }
-      } catch (_) { /* ignore corrupt cache */ }
+      } catch (_) {}
       return false;
     }
 
@@ -767,18 +931,20 @@
       return v == null ? "—" : `${v} ${settings.unit}`;
     }
 
-    function cToF(c) {
-      return c == null ? null : Math.round((c * 9) / 5 + 32);
-    }
-
-    function mToFt(m) {
-      return m == null ? null : Math.round(m * 3.28084);
-    }
+    function cToF(c) { return c == null ? null : Math.round((c * 9) / 5 + 32); }
+    function mToFt(m) { return m == null ? null : Math.round(m * 3.28084); }
 
     function degToCompass(deg) {
       if (deg == null || isNaN(deg)) return "VRB";
       const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
       return dirs[Math.round(deg / 22.5) % 16];
+    }
+
+    function compassToDeg(dir) {
+      if (!dir) return null;
+      const map = { N:0, NNE:22.5, NE:45, ENE:67.5, E:90, ESE:112.5, SE:135, SSE:157.5, S:180, SSW:202.5, SW:225, WSW:247.5, W:270, WNW:292.5, NW:315, NNW:337.5 };
+      const key = String(dir).trim().toUpperCase();
+      return key in map ? map[key] : null;
     }
 
     function angleDiffDeg(a, b) {
@@ -798,6 +964,74 @@
       if (tempC == null || dewC == null) return null;
       const spreadF = (tempC - dewC) * 1.8;
       return Math.max(200, Math.round(((spreadF / 4.4) * 1000) / 100) * 100);
+    }
+
+    function haversineMiles(lat1, lon1, lat2, lon2) {
+      const R = 3958.8;
+      const toRad = x => (x * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function formatDriveBadge(meta) {
+      if (!settings.homeLocation || !meta || meta.lat == null || meta.lon == null) return "";
+      const airMi = haversineMiles(settings.homeLocation.lat, settings.homeLocation.lon, meta.lat, meta.lon);
+      const roadMi = Math.max(1, Math.round(airMi * 1.22));
+      const mins = Math.max(5, Math.round((roadMi / 48) * 60));
+      const dur = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
+      return `~${roadMi} mi · ~${dur}`;
+    }
+
+    function estimateSunsetLocalFloat(lat, lon, dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d, 12, 0, 0);
+      const start = new Date(y, 0, 0);
+      const doy = Math.floor((dt - start) / 86400000);
+      const rad = Math.PI / 180;
+      const decl = -23.44 * Math.cos(rad * (360 / 365) * (doy + 10));
+      const cosH = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) /
+                   (Math.cos(lat * rad) * Math.cos(decl * rad));
+      if (cosH < -1 || cosH > 1) return 18.0;
+      const halfDayHrs = (Math.acos(cosH) / rad) / 15;
+      const tzOffsetHrs = -dt.getTimezoneOffset() / 60;
+      const solarNoonLocal = 12 - (lon / 15 - tzOffsetHrs);
+      return solarNoonLocal + halfDayHrs;
+    }
+
+    function getSunsetInfo(meteo, meta, dateStr) {
+      if (meteo && meteo.daily && Array.isArray(meteo.daily.time) && Array.isArray(meteo.daily.sunset)) {
+        const idx = meteo.daily.time.indexOf(dateStr);
+        if (idx !== -1 && meteo.daily.sunset[idx]) {
+          const ts = meteo.daily.sunset[idx]; // "YYYY-MM-DDTHH:MM"
+          const hh = parseInt(ts.slice(11, 13), 10);
+          const mm = parseInt(ts.slice(14, 16), 10);
+          if (!isNaN(hh) && !isNaN(mm)) {
+            const floatHr = hh + mm / 60;
+            const ampm = hh >= 12 ? "PM" : "AM";
+            const h12 = hh % 12 === 0 ? 12 : hh % 12;
+            return { floatHr, label: `${h12}:${String(mm).padStart(2, "0")} ${ampm}` };
+          }
+        }
+      }
+      if (meta && meta.lat != null && meta.lon != null) {
+        const floatHr = estimateSunsetLocalFloat(meta.lat, meta.lon, dateStr);
+        const hh = Math.floor(floatHr);
+        const mm = Math.round((floatHr - hh) * 60) % 60;
+        const ampm = hh >= 12 ? "PM" : "AM";
+        const h12 = hh % 12 === 0 ? 12 : hh % 12;
+        return { floatHr, label: `~${h12}:${String(mm).padStart(2, "0")} ${ampm}` };
+      }
+      return null;
+    }
+
+    function isDzOpenOnOffset(dz, offset) {
+      if (dz.seasonalClosed) return false;
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      const dow = d.getDay();
+      return !Array.isArray(dz.openDays) || dz.openDays.includes(dow);
     }
 
     function formatHourLabel(hour24) {
@@ -830,8 +1064,7 @@
     }
 
     function getWeekendOffsets() {
-      let sat = null;
-      let sun = null;
+      let sat = null, sun = null;
       for (let i = 0; i < FORECAST_DAYS; i++) {
         const d = new Date();
         d.setDate(d.getDate() + i);
@@ -843,6 +1076,15 @@
       if (sat !== null) out.push(sat);
       if (sun !== null) out.push(sun);
       return out;
+    }
+
+    function updateRadarSrc() {
+      if (!radarOpen) return;
+      const valid = Array.from(weatherCache.values()).filter(v => v && v.meta && v.meta.lat != null);
+      const lat = valid.length ? valid.reduce((s, v) => s + v.meta.lat, 0) / valid.length : 42.5;
+      const lon = valid.length ? valid.reduce((s, v) => s + v.meta.lon, 0) / valid.length : -71.8;
+      const frame = document.getElementById("radarFrame");
+      frame.src = `https://embed.windy.com/embed2.html?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&detailLat=${lat.toFixed(2)}&detailLon=${lon.toFixed(2)}&zoom=7&level=surface&overlay=${radarLayer}&product=ecmwf&menu=&message=true&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=${settings.unit}&metricTemp=%C2%B0F&radarRange=-1`;
     }
 
     function renderDayBar() {
@@ -888,26 +1130,28 @@
       return { icao, stationName: name, lat, lon, state: stateMatch ? stateMatch[1] : "" };
     }
 
-    async function geocodeCityToNearestStation(query) {
+    async function geocodePlace(query) {
       const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`);
       const geoData = await geoRes.json();
       if (!geoData.results || !geoData.results.length) throw new Error(`Location "${query}" not found`);
       const place = geoData.results[0];
-      const ptRes = await fetch(`https://api.weather.gov/points/${place.latitude.toFixed(4)},${place.longitude.toFixed(4)}`);
-      if (!ptRes.ok) throw new Error(`No NWS aviation stations near ${place.name}`);
+      return {
+        label: `${place.name}${place.admin1 ? ", " + place.admin1 : ""}`,
+        lat: place.latitude,
+        lon: place.longitude
+      };
+    }
+
+    async function geocodeCityToNearestStation(query) {
+      const place = await geocodePlace(query);
+      const ptRes = await fetch(`https://api.weather.gov/points/${place.lat.toFixed(4)},${place.lon.toFixed(4)}`);
+      if (!ptRes.ok) throw new Error(`No NWS aviation stations near ${place.label}`);
       const ptData = await ptRes.json();
       const stListRes = await fetch(ptData.properties.observationStations);
       const stList = await stListRes.json();
-      if (!stList.features || !stList.features.length) throw new Error(`No observation stations near ${place.name}`);
+      if (!stList.features || !stList.features.length) throw new Error(`No observation stations near ${place.label}`);
       const nearest = stList.features[0].properties.stationIdentifier;
-      return { icao: nearest, defaultLabel: `${place.name}${place.admin1 ? ", " + place.admin1 : ""}` };
-    }
-
-    function compassToDeg(dir) {
-      if (!dir) return null;
-      const map = { N:0, NNE:22.5, NE:45, ENE:67.5, E:90, ESE:112.5, SE:135, SSE:157.5, S:180, SSW:202.5, SW:225, WSW:247.5, W:270, WNW:292.5, NW:315, NNW:337.5 };
-      const key = String(dir).trim().toUpperCase();
-      return key in map ? map[key] : null;
+      return { icao: nearest, defaultLabel: place.label };
     }
 
     function parseNwsWind(str) {
@@ -948,7 +1192,7 @@
         wind_speed_10m: [], wind_gusts_10m: [], wind_direction_10m: []
       };
       for (const p of periods) {
-        const ts = String(p.startTime || "").slice(0, 16); // "YYYY-MM-DDTHH:00"
+        const ts = String(p.startTime || "").slice(0, 16);
         if (!ts) continue;
         const { wind, gust } = parseNwsWind(p.windSpeed);
         const tempF = p.temperature != null ? Number(p.temperature) : null;
@@ -983,7 +1227,7 @@
 
       const [obsRes, meteoRes, alertsRes] = await Promise.all([
         fetch(`https://api.weather.gov/stations/${dz.icao}/observations/latest`).catch(() => null),
-        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${meta.lat}&longitude=${meta.lon}&hourly=${hourlyFields}&wind_speed_unit=mph&temperature_unit=fahrenheit&forecast_days=${FORECAST_DAYS}&timezone=auto`).catch(() => null),
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${meta.lat}&longitude=${meta.lon}&hourly=${hourlyFields}&daily=sunset&wind_speed_unit=mph&temperature_unit=fahrenheit&forecast_days=${FORECAST_DAYS}&timezone=auto`).catch(() => null),
         fetch(`https://api.weather.gov/alerts/active?point=${meta.lat.toFixed(4)},${meta.lon.toFixed(4)}`).catch(() => null)
       ]);
 
@@ -1020,21 +1264,15 @@
       if (!obs || !obs.cloudLayers || !obs.cloudLayers.length) {
         return { lowestFt: null, ceiling60Ft: null, summary: "Clear" };
       }
-      let lowestFt = null;
-      let ceiling60Ft = null;
+      let lowestFt = null, ceiling60Ft = null;
       const parts = [];
       for (const layer of obs.cloudLayers) {
         const amt = layer.amount;
         const ft = layer.base && layer.base.value != null ? mToFt(layer.base.value) : null;
-        if (amt === "CLR" || amt === "SKC") {
-          parts.push("Clear");
-          continue;
-        }
+        if (amt === "CLR" || amt === "SKC") { parts.push("Clear"); continue; }
         if (ft != null) {
           if (lowestFt === null || ft < lowestFt) lowestFt = ft;
-          if ((amt === "BKN" || amt === "OVC") && (ceiling60Ft === null || ft < ceiling60Ft)) {
-            ceiling60Ft = ft;
-          }
+          if ((amt === "BKN" || amt === "OVC") && (ceiling60Ft === null || ft < ceiling60Ft)) ceiling60Ft = ft;
           parts.push(`${amt} ${ft.toLocaleString()}ft`);
         } else {
           parts.push(amt);
@@ -1043,7 +1281,10 @@
       return { lowestFt, ceiling60Ft, summary: parts.join(", ") || "Clear" };
     }
 
-    function evaluateHour({ windMph, gustMph, baseFt, cloudPct, lowCloudPct, precipPct, prevDir, windDir, prevWindMph }) {
+    function evaluateHour({ windMph, gustMph, baseFt, cloudPct, lowCloudPct, precipPct, prevDir, windDir, prevWindMph, isAfterSunset }) {
+      if (isAfterSunset) {
+        return { level: "dark", tag: "DARK", reasons: ["After sunset"], turbFlag: "", gustSpread: 0 };
+      }
       const reasons = [];
       let level = "go";
       let turbFlag = "";
@@ -1057,11 +1298,9 @@
         else if (gustMph > settings.maxGustMph) { if (level !== "nogo") level = "caution"; reasons.push("Gusts"); }
       }
 
-      // Turbulence & gust-spread check (W04)
       const gustSpread = (windMph != null && gustMph != null) ? (gustMph - windMph) : 0;
       const dirShift = (prevDir != null && windDir != null && (windMph >= 10 || (prevWindMph != null && prevWindMph >= 10)))
-        ? angleDiffDeg(prevDir, windDir)
-        : 0;
+        ? angleDiffDeg(prevDir, windDir) : 0;
 
       if (gustSpread >= 12 && gustMph >= 16) {
         turbFlag = `⚡+${toUnit(gustSpread)}g`;
@@ -1071,13 +1310,9 @@
         turbFlag = `⚡+${toUnit(gustSpread)}g`;
       } else if (dirShift >= 60) {
         turbFlag = `↻${Math.round(dirShift)}°`;
-        if (level === "go" && dirShift >= 90) {
-          level = "caution";
-          reasons.push("Wind shift");
-        }
+        if (level === "go" && dirShift >= 90) { level = "caution"; reasons.push("Wind shift"); }
       }
 
-      // Only penalize cloud base if there is meaningful cloud cover (>=50% total or >=35% low clouds)
       const significantClouds = (cloudPct != null && cloudPct >= 50) || (lowCloudPct != null && lowCloudPct >= 35);
       if (baseFt != null && significantClouds) {
         if (baseFt < 2500) { level = "nogo"; reasons.push("Low ceil"); }
@@ -1092,7 +1327,7 @@
       return { level, tag, reasons, turbFlag, gustSpread };
     }
 
-    function buildDayHours(meteo, dateStr) {
+    function buildDayHours(meteo, meta, dateStr) {
       const hours = [];
       if (!meteo || !meteo.hourly || !meteo.hourly.time) return hours;
 
@@ -1101,12 +1336,13 @@
       const now = new Date();
       const todayStr = getDateStrForOffset(0);
       const currentHour = now.getHours();
+      const sunsetInfo = getSunsetInfo(meteo, meta, dateStr);
+      const sunsetCutoff = sunsetInfo ? sunsetInfo.floatHr : 19.0;
 
-      let prevDir = null;
-      let prevWindMph = null;
+      let prevDir = null, prevWindMph = null;
 
       for (let i = 0; i < times.length; i++) {
-        const ts = times[i]; // "YYYY-MM-DDTHH:00"
+        const ts = times[i];
         if (!ts.startsWith(dateStr)) continue;
         const hr = parseInt(ts.slice(11, 13), 10);
         if (hr < START_HOUR || hr > END_HOUR) continue;
@@ -1120,7 +1356,6 @@
         const lowCloudPct = hData.cloud_cover_low ? hData.cloud_cover_low[i] : null;
         const precipPct = hData.precipitation_probability[i];
 
-        // Winds aloft & exit temp (W02 & W09)
         const w3kMph = hData.wind_speed_925hPa ? hData.wind_speed_925hPa[i] : null;
         const d3k = hData.wind_direction_925hPa ? hData.wind_direction_925hPa[i] : null;
         const w5kMph = hData.wind_speed_850hPa ? hData.wind_speed_850hPa[i] : null;
@@ -1134,20 +1369,20 @@
         const tC = (hData.temperature_2m[i] - 32) * 5 / 9;
         const dC = (hData.dew_point_2m[i] - 32) * 5 / 9;
         const baseFt = estimateCloudBaseFt(tC, dC);
+        const isAfterSunset = hr >= sunsetCutoff;
 
         const evalRes = evaluateHour({
-          windMph, gustMph, baseFt, cloudPct, lowCloudPct, precipPct, prevDir, windDir, prevWindMph
+          windMph, gustMph, baseFt, cloudPct, lowCloudPct, precipPct, prevDir, windDir, prevWindMph, isAfterSunset
         });
         const isPast = dateStr === todayStr && hr < currentHour;
 
         hours.push({
-          hr,
-          label: formatHourLabel(hr),
+          hr, label: formatHourLabel(hr),
           windMph, gustMph, windDir,
           tempF, dewF, feelsLikeF, exitTempF,
           cloudPct, lowCloudPct, baseFt, precipPct,
           w3kMph, d3k, w5kMph, d5k, w14kMph, d14k,
-          isPast,
+          isPast, isAfterSunset,
           ...evalRes
         });
 
@@ -1164,49 +1399,45 @@
         if (h.level === targetLevel) {
           if (curStart === null) curStart = h.hr;
           curLen++;
-          if (curLen > bestLen) {
-            bestLen = curLen;
-            bestStart = curStart;
-            bestEnd = h.hr;
-          }
+          if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; bestEnd = h.hr; }
         } else {
-          curStart = null;
-          curLen = 0;
+          curStart = null; curLen = 0;
         }
       }
       if (!bestLen) return null;
-      const text = bestStart === bestEnd
-        ? formatHourShort(bestStart)
-        : `${formatHourShort(bestStart)}–${formatHourShort(bestEnd)}`;
+      const text = bestStart === bestEnd ? formatHourShort(bestStart) : `${formatHourShort(bestStart)}–${formatHourShort(bestEnd)}`;
       return { start: bestStart, end: bestEnd, len: bestLen, text };
     }
 
     function summarizeDay(hours) {
-      if (!hours.length) return { level: "caution", text: "NO DATA", goCount: 0, mrgCount: 0, bestGo: null, bestMrg: null };
-      const goCount = hours.filter(h => h.level === "go").length;
-      const mrgCount = hours.filter(h => h.level === "caution").length;
-      const bestGo = findBestWindow(hours, "go");
-      const bestMrg = findBestWindow(hours, "caution");
+      const daylight = hours.filter(h => h.level !== "dark");
+      if (!daylight.length) return { level: "caution", text: "NO DATA", goCount: 0, mrgCount: 0, daylightCount: 0, bestGo: null, bestMrg: null };
+      const goCount = daylight.filter(h => h.level === "go").length;
+      const mrgCount = daylight.filter(h => h.level === "caution").length;
+      const bestGo = findBestWindow(daylight, "go");
+      const bestMrg = findBestWindow(daylight, "caution");
       let level, text;
-      if (goCount >= 5) { level = "go"; text = `${goCount}/${hours.length} GO`; }
-      else if (goCount > 0 || mrgCount >= 4) { level = "caution"; text = `${goCount} GO · ${mrgCount} MRG`; }
-      else { level = "nogo"; text = `NO-GO (0/${hours.length})`; }
-      return { level, text, goCount, mrgCount, bestGo, bestMrg };
+      if (goCount >= Math.min(5, Math.ceil(daylight.length * 0.55))) { level = "go"; text = `${goCount}/${daylight.length} GO`; }
+      else if (goCount > 0 || mrgCount >= 3) { level = "caution"; text = `${goCount} GO · ${mrgCount} MRG`; }
+      else { level = "nogo"; text = `NO-GO (0/${daylight.length})`; }
+      return { level, text, goCount, mrgCount, daylightCount: daylight.length, bestGo, bestMrg };
     }
 
     function pickAloftHour(icao, hours) {
-      if (!hours.length) return null;
+      const daylight = hours.filter(h => h.level !== "dark");
+      const pool = daylight.length ? daylight : hours;
+      if (!pool.length) return null;
       const wanted = selectedHourByIcao[icao];
       if (wanted != null) {
         const found = hours.find(h => h.hr === wanted);
         if (found) return found;
       }
-      const bestGo = findBestWindow(hours, "go");
+      const bestGo = findBestWindow(pool, "go");
       if (bestGo) {
         const midHr = Math.floor((bestGo.start + bestGo.end) / 2);
-        return hours.find(h => h.hr === midHr) || hours[0];
+        return pool.find(h => h.hr === midHr) || pool[0];
       }
-      return hours.find(h => h.hr === 12) || hours[0];
+      return pool.find(h => h.hr === 12) || pool[0];
     }
 
     function getOrderedEntries() {
@@ -1215,23 +1446,28 @@
 
       const items = dzList.map((dz, origIdx) => {
         const entry = weatherCache.get(dz.icao);
-        if (!entry || entry.error) return { dz, entry, origIdx, score: -1, summary: null, hours: [] };
+        if (!entry || entry.error) return { dz, entry, origIdx, score: -1, isOpenDay: true, summary: null, hours: [] };
 
         if (weekendMode && wkOffsets.length) {
           const wkDays = wkOffsets.map(off => {
-            const hrs = buildDayHours(entry.meteo, getDateStrForOffset(off));
-            return { offset: off, label: getDayLabelForOffset(off), hours: hrs, summary: summarizeDay(hrs) };
+            const dStr = getDateStrForOffset(off);
+            const hrs = buildDayHours(entry.meteo, entry.meta, dStr);
+            const open = isDzOpenOnOffset(dz, off);
+            return { offset: off, label: getDayLabelForOffset(off), hours: hrs, summary: summarizeDay(hrs), isOpenDay: open };
           });
-          const totalGo = wkDays.reduce((acc, d) => acc + d.summary.goCount, 0);
-          const totalMrg = wkDays.reduce((acc, d) => acc + d.summary.mrgCount, 0);
-          const score = totalGo * 100 + totalMrg * 5;
-          return { dz, entry, origIdx, score, wkDays };
+          const anyOpen = wkDays.some(d => d.isOpenDay);
+          const totalGo = wkDays.reduce((acc, d) => acc + (d.isOpenDay ? d.summary.goCount : 0), 0);
+          const totalMrg = wkDays.reduce((acc, d) => acc + (d.isOpenDay ? d.summary.mrgCount : 0), 0);
+          const score = anyOpen ? (totalGo * 100 + totalMrg * 5) : -50;
+          return { dz, entry, origIdx, score, isOpenDay: anyOpen, wkDays };
         } else {
-          const hours = buildDayHours(entry.meteo, dateStr);
+          const hours = buildDayHours(entry.meteo, entry.meta, dateStr);
           const summary = summarizeDay(hours);
+          const sunsetInfo = getSunsetInfo(entry.meteo, entry.meta, dateStr);
+          const isOpenDay = isDzOpenOnOffset(dz, selectedDayOffset);
           const bestLen = summary.bestGo ? summary.bestGo.len : 0;
-          const score = summary.goCount * 100 + bestLen * 10 + summary.mrgCount;
-          return { dz, entry, origIdx, score, summary, hours };
+          const score = isOpenDay ? (summary.goCount * 100 + bestLen * 10 + summary.mrgCount) : -50;
+          return { dz, entry, origIdx, score, isOpenDay, summary, hours, sunsetInfo };
         }
       });
 
@@ -1243,20 +1479,21 @@
 
     function renderBestBanner(orderedItems) {
       const wrap = document.getElementById("bestBannerWrap");
-      const valid = orderedItems.filter(it => it.entry && !it.entry.error);
+      const valid = orderedItems.filter(it => it.entry && !it.entry.error && it.isOpenDay);
       if (!valid.length) { wrap.innerHTML = ""; return; }
 
       const ranked = [...valid].sort((a, b) => (b.score - a.score) || (a.origIdx - b.origIdx));
       const top = ranked[0];
+      const driveTxt = formatDriveBadge(top.entry.meta);
 
       if (weekendMode && top.wkDays) {
-        const totalGo = top.wkDays.reduce((s, d) => s + d.summary.goCount, 0);
-        const totalHrs = top.wkDays.reduce((s, d) => s + d.hours.length, 0);
+        const totalGo = top.wkDays.reduce((s, d) => s + (d.isOpenDay ? d.summary.goCount : 0), 0);
+        const totalHrs = top.wkDays.reduce((s, d) => s + (d.isOpenDay ? d.summary.daylightCount : 0), 0);
         const cls = totalGo >= 8 ? "" : totalGo > 0 ? "caution" : "nogo";
-        const detail = top.wkDays.map(d => `${d.label.split(",")[0]}: ${d.summary.goCount} GO${d.summary.bestGo ? " (" + d.summary.bestGo.text + ")" : ""}`).join(" · ");
+        const detail = top.wkDays.map(d => `${d.label.split(",")[0]}: ${d.isOpenDay ? `${d.summary.goCount} GO${d.summary.bestGo ? " (" + d.summary.bestGo.text + ")" : ""}` : "Closed"}`).join(" · ");
         wrap.innerHTML = `
           <div class="best-banner ${cls}">
-            <div><strong>Best Weekend Bet:</strong> ${escHtml(top.dz.name)} (${top.dz.icao}) — <strong>${totalGo}/${totalHrs} GO hrs</strong></div>
+            <div><strong>Best Weekend Bet:</strong> ${escHtml(top.dz.name)} (${top.dz.icao}) — <strong>${totalGo}/${totalHrs} GO hrs</strong>${driveTxt ? ` · ${escHtml(driveTxt)}` : ""}</div>
             <div class="best-sub">${escHtml(detail)}</div>
           </div>`;
         return;
@@ -1268,15 +1505,15 @@
       const winText = s.bestGo ? `Best window: ${s.bestGo.text}` : (s.bestMrg ? `Marginal window: ${s.bestMrg.text}` : "No clean jump window");
       wrap.innerHTML = `
         <div class="best-banner ${cls}">
-          <div><strong>Best Bet (${escHtml(dayLbl)}):</strong> ${escHtml(top.dz.name)} (${top.dz.icao}) — <strong>${escHtml(s.text)}</strong></div>
+          <div><strong>Best Bet (${escHtml(dayLbl)}):</strong> ${escHtml(top.dz.name)} (${top.dz.icao}) — <strong>${escHtml(s.text)}</strong>${driveTxt ? ` · ${escHtml(driveTxt)}` : ""}</div>
           <div class="best-sub">${escHtml(winText)}</div>
         </div>`;
     }
 
     function renderWeekendCard(item) {
-      const { dz, entry, wkDays } = item;
+      const { dz, entry, wkDays, isOpenDay } = item;
       const card = document.createElement("article");
-      card.className = "card open";
+      card.className = `card open ${isOpenDay ? "" : "dz-closed"}`;
 
       if (entry.error) {
         card.innerHTML = `
@@ -1288,24 +1525,27 @@
               </div>
             </div>
             <div class="head-right">
-              <button class="icon-btn" data-remove="${dz.icao}" title="Remove DZ">✕</button>
+              <button class="icon-btn" data-edit="${dz.icao}" title="Edit DZ">✎</button>
+              <button class="icon-btn danger" data-remove="${dz.icao}" title="Remove DZ">✕</button>
             </div>
           </div>`;
         return card;
       }
 
       const totalGo = wkDays.reduce((acc, d) => acc + d.summary.goCount, 0);
-      const totalHrs = wkDays.reduce((acc, d) => acc + d.hours.length, 0);
+      const totalHrs = wkDays.reduce((acc, d) => acc + d.summary.daylightCount, 0);
       const badgeCls = totalGo >= 8 ? "go" : totalGo > 0 ? "caution" : "nogo";
       const alertHtml = (entry.alerts && entry.alerts.length)
         ? `<span class="alert-pill">⚠ ${escHtml(entry.alerts[0].event)}</span>` : "";
+      const driveTxt = formatDriveBadge(entry.meta);
 
       const colsHtml = wkDays.map(d => {
         const s = d.summary;
-        const maxG = d.hours.length ? Math.max(...d.hours.map(h => h.gustMph || 0)) : null;
-        const minW = d.hours.length ? Math.min(...d.hours.map(h => h.windMph || 0)) : null;
-        const maxW = d.hours.length ? Math.max(...d.hours.map(h => h.windMph || 0)) : null;
-        const winTxt = s.bestGo ? `Best: ${s.bestGo.text}` : (s.bestMrg ? `MRG: ${s.bestMrg.text}` : "No GO window");
+        const dayHrs = d.hours.filter(h => h.level !== "dark");
+        const maxG = dayHrs.length ? Math.max(...dayHrs.map(h => h.gustMph || 0)) : null;
+        const minW = dayHrs.length ? Math.min(...dayHrs.map(h => h.windMph || 0)) : null;
+        const maxW = dayHrs.length ? Math.max(...dayHrs.map(h => h.windMph || 0)) : null;
+        const winTxt = !d.isOpenDay ? "DZ Closed" : (s.bestGo ? `Best: ${s.bestGo.text}` : (s.bestMrg ? `MRG: ${s.bestMrg.text}` : "No GO window"));
         const bars = d.hours.map(h => `<div class="wk-bar ${h.level}" title="${h.label}: ${h.tag}"></div>`).join("");
         return `
           <div class="wk-day" data-jump-day="${d.offset}" title="Click to open hourly breakdown for ${escHtml(d.label)}">
@@ -1313,7 +1553,7 @@
               <span class="wk-label">${escHtml(d.label)}</span>
               <span class="badge ${s.level}">${escHtml(s.text)}</span>
             </div>
-            <div class="wk-meta"><span class="window-pill ${s.bestGo ? "" : (s.bestMrg ? "caution" : "nogo")}">${escHtml(winTxt)}</span> · Wind ${toUnit(minW)}–${toUnit(maxW)} G${toUnit(maxG)} ${settings.unit}</div>
+            <div class="wk-meta"><span class="window-pill ${d.isOpenDay && s.bestGo ? "" : (d.isOpenDay && s.bestMrg ? "caution" : "nogo")}">${escHtml(winTxt)}</span> · Wind ${toUnit(minW)}–${toUnit(maxW)} G${toUnit(maxG)} ${settings.unit}</div>
             <div class="wk-strip">${bars}</div>
           </div>`;
       }).join("");
@@ -1323,12 +1563,13 @@
           <div class="head-left">
             <div class="dz-info">
               <div class="dz-title">${escHtml(dz.name)} <span class="dz-icao">(${dz.icao})</span> ${alertHtml}</div>
-              <div class="dz-sub">${escHtml(entry.meta.stationName)}</div>
+              <div class="dz-sub">${driveTxt ? `<span class="drive-tag">${escHtml(driveTxt)}</span> · ` : ""}${escHtml(entry.meta.stationName)}</div>
             </div>
           </div>
           <div class="head-right">
             <span class="badge ${badgeCls}">${totalGo}/${totalHrs} WKND GO</span>
-            <button class="icon-btn" data-remove="${dz.icao}" title="Remove DZ">✕</button>
+            <button class="icon-btn" data-edit="${dz.icao}" title="Edit DZ">✎</button>
+            <button class="icon-btn danger" data-remove="${dz.icao}" title="Remove DZ">✕</button>
           </div>
         </div>
         <div class="weekend-grid">${colsHtml}</div>`;
@@ -1338,10 +1579,10 @@
     function renderCard(item) {
       if (weekendMode) return renderWeekendCard(item);
 
-      const { dz, entry, hours, summary } = item;
+      const { dz, entry, hours, summary, sunsetInfo, isOpenDay } = item;
       const isOpen = !!openState[dz.icao];
       const card = document.createElement("article");
-      card.className = `card ${isOpen ? "open" : ""}`;
+      card.className = `card ${isOpen ? "open" : ""} ${isOpenDay ? "" : "dz-closed"}`;
 
       if (entry.error) {
         card.innerHTML = `
@@ -1354,7 +1595,8 @@
               </div>
             </div>
             <div class="head-right">
-              <button class="icon-btn" data-remove="${dz.icao}" title="Remove DZ">✕</button>
+              <button class="icon-btn" data-edit="${dz.icao}" title="Edit DZ">✎</button>
+              <button class="icon-btn danger" data-remove="${dz.icao}" title="Remove DZ">✕</button>
             </div>
           </div>`;
         return card;
@@ -1362,25 +1604,30 @@
 
       const { meta, obs, alerts } = entry;
       const aloftHr = pickAloftHour(dz.icao, hours);
+      const driveTxt = formatDriveBadge(meta);
 
-      // Live METAR info
       const obsWindMph = obs && obs.windSpeed && obs.windSpeed.value != null ? obs.windSpeed.value * 0.621371 : null;
       const obsGustMph = obs && obs.windGust && obs.windGust.value != null ? obs.windGust.value * 0.621371 : null;
       const obsDir = obs && obs.windDirection && obs.windDirection.value != null ? obs.windDirection.value : null;
       const obsTempF = obs && obs.temperature && obs.temperature.value != null ? cToF(obs.temperature.value) : null;
       const obsClouds = parseCloudLayers(obs);
+      const rawMetar = obs && obs.rawMessage ? obs.rawMessage : "";
       const obsTime = obs && obs.timestamp
         ? new Date(obs.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
         : null;
 
       const stateCode = dz.state || meta.state || "US";
       const usairnetUrl = `https://www.usairnet.com/cgi-bin/launch/code.cgi?Submit=Go&sta=${dz.icao}&state=${stateCode}`;
+      const tafUrl = `https://aviationweather.gov/data/taf/?id=${dz.icao}&decoded=1`;
 
       const windowCallout = summary.bestGo
         ? `<span class="window-pill">Best: ${summary.bestGo.text}</span>`
         : summary.bestMrg
           ? `<span class="window-pill caution">MRG: ${summary.bestMrg.text}</span>`
           : `<span class="window-pill nogo">No GO window</span>`;
+
+      const closedBadge = !isOpenDay
+        ? `<span class="closed-pill">${dz.seasonalClosed ? "Seasonal Closed" : "Closed"}</span>` : "";
 
       const alertBadge = (alerts && alerts.length)
         ? `<span class="alert-pill" title="${escHtml(alerts.map(a => a.headline).join(" | "))}">⚠ ${escHtml(alerts[0].event)}${alerts.length > 1 ? ` +${alerts.length - 1}` : ""}</span>`
@@ -1393,6 +1640,20 @@
       const miniDotsHtml = hours.map(h =>
         `<span class="mini-dot ${h.level}" title="${h.label}: ${h.tag}${h.reasons.length ? " (" + h.reasons.join(", ") + ")" : ""}"></span>`
       ).join("");
+
+      const hasManifest = !!(dz.manifestUrl && dz.manifestUrl.trim());
+      const manifestIsOpen = !!manifestOpenByIcao[dz.icao];
+      const manifestBtnHtml = hasManifest
+        ? `<button type="button" class="manifest-toggle-btn" data-manifest="${dz.icao}">${manifestIsOpen ? "Hide Loads" : "Live Loads"}</button>`
+        : "";
+      const manifestDrawerHtml = hasManifest ? `
+        <div class="manifest-drawer ${manifestIsOpen ? "open" : ""}">
+          <div class="manifest-drawer-head">
+            <span>Live Manifest Board (${escHtml(dz.name)})</span>
+            <a href="${escHtml(dz.manifestUrl)}" target="_blank" rel="noopener noreferrer">Open Fullscreen ↗</a>
+          </div>
+          ${manifestIsOpen ? `<iframe class="manifest-frame" src="${escHtml(dz.manifestUrl)}" title="${escHtml(dz.name)} Live Manifest" loading="lazy"></iframe>` : ""}
+        </div>` : "";
 
       const aloftHtml = aloftHr ? (() => {
         const hasUppers = aloftHr.w3kMph != null || aloftHr.w5kMph != null || aloftHr.w14kMph != null;
@@ -1428,13 +1689,9 @@
       const hourlyHtml = hours.map(h => {
         const w = toUnit(h.windMph);
         const g = toUnit(h.gustMph);
-        const cloudBaseDisplay = h.cloudPct < 15
-          ? "Clear"
-          : (h.baseFt ? `${(h.baseFt / 1000).toFixed(1)}k ft` : "—");
+        const cloudBaseDisplay = h.cloudPct < 15 ? "Clear" : (h.baseFt ? `${(h.baseFt / 1000).toFixed(1)}k ft` : "—");
         const isSelected = aloftHr && aloftHr.hr === h.hr;
-        const tempSub = h.feelsLikeF != null && h.feelsLikeF < h.tempF
-          ? `Feels ${h.feelsLikeF}°F`
-          : `Dew ${h.dewF}°F`;
+        const tempSub = h.feelsLikeF != null && h.feelsLikeF < h.tempF ? `Feels ${h.feelsLikeF}°F` : `Dew ${h.dewF}°F`;
         const windSub = h.turbFlag
           ? `${degToCompass(h.windDir)} <span class="turb-flag">${h.turbFlag}</span>`
           : `${degToCompass(h.windDir)} (${settings.unit})`;
@@ -1464,31 +1721,38 @@
           </div>`;
       }).join("");
 
+      const sunsetText = sunsetInfo ? ` · <strong>Sunset:</strong> ${escHtml(sunsetInfo.label)}` : "";
       const liveMetarText = obsTime
-        ? `<strong>Live (${obsTime}):</strong> ${fmtWind(obsWindMph)}${obsGustMph ? " G " + fmtWind(obsGustMph) : ""} ${degToCompass(obsDir)} · Clouds: ${escHtml(obsClouds.summary)}${obsClouds.ceiling60Ft ? " (Ceil " + obsClouds.ceiling60Ft.toLocaleString() + "ft)" : ""} · ${obsTempF != null ? obsTempF + "°F" : "—"}`
-        : `<strong>Station:</strong> ${escHtml(meta.stationName)}`;
+        ? `<span title="${escHtml(rawMetar)}"><strong>Live (${obsTime}):</strong> ${fmtWind(obsWindMph)}${obsGustMph ? " G " + fmtWind(obsGustMph) : ""} ${degToCompass(obsDir)} · Clouds: ${escHtml(obsClouds.summary)}${obsClouds.ceiling60Ft ? " (Ceil " + obsClouds.ceiling60Ft.toLocaleString() + "ft)" : ""} · ${obsTempF != null ? obsTempF + "°F" : "—"}${sunsetText}</span>`
+        : `<span><strong>Station:</strong> ${escHtml(meta.stationName)}${sunsetText}</span>`;
 
       card.innerHTML = `
         <div class="card-head" data-toggle="${dz.icao}">
           <div class="head-left">
             <span class="chevron">▸</span>
             <div class="dz-info">
-              <div class="dz-title">${escHtml(dz.name)} <span class="dz-icao">(${dz.icao})</span> ${alertBadge}</div>
-              <div class="dz-sub">${windowCallout} · ${escHtml(meta.stationName)}</div>
+              <div class="dz-title">${escHtml(dz.name)} <span class="dz-icao">(${dz.icao})</span> ${closedBadge} ${alertBadge}</div>
+              <div class="dz-sub">${windowCallout}${driveTxt ? ` · <span class="drive-tag">${escHtml(driveTxt)}</span>` : ""} · ${escHtml(meta.stationName)}</div>
             </div>
           </div>
           <div class="head-right">
             <div class="mini-strip" aria-hidden="true">${miniDotsHtml}</div>
             <span class="badge ${summary.level}">${escHtml(summary.text)}</span>
-            <button class="icon-btn" data-remove="${dz.icao}" title="Remove DZ">✕</button>
+            <button class="icon-btn" data-edit="${dz.icao}" title="Edit DZ">✎</button>
+            <button class="icon-btn danger" data-remove="${dz.icao}" title="Remove DZ">✕</button>
           </div>
         </div>
         <div class="card-body">
           ${alertBoxHtml}
           <div class="metar-bar">
-            <span>${liveMetarText}</span>
-            <a href="${usairnetUrl}" target="_blank" rel="noopener noreferrer">USAirNet ↗</a>
+            ${liveMetarText}
+            <div class="metar-links">
+              ${manifestBtnHtml}
+              <a href="${tafUrl}" target="_blank" rel="noopener noreferrer">TAF ↗</a>
+              <a href="${usairnetUrl}" target="_blank" rel="noopener noreferrer">USAirNet ↗</a>
+            </div>
           </div>
+          ${manifestDrawerHtml}
           ${aloftHtml}
           <div class="hourly-scroll">
             <div class="hourly-grid">${hourlyHtml}</div>
@@ -1520,8 +1784,7 @@
         cachePill.style.display = "none";
       }
 
-      const sortBtn = document.getElementById("sortToggleBtn");
-      sortBtn.textContent = sortBestFirst ? "Sort: Best First" : "Sort: Default";
+      document.getElementById("sortToggleBtn").textContent = sortBestFirst ? "Sort: Best First" : "Sort: Default";
     }
 
     function renderAllFromCache() {
@@ -1563,6 +1826,7 @@
       }
 
       renderAllFromCache();
+      if (radarOpen) updateRadarSrc();
     }
 
     function buildShareSummaryText() {
@@ -1573,6 +1837,7 @@
         const lines = ["DZ Weather — Weekend Jumpability (9a–6p):"];
         for (const it of ordered) {
           const parts = it.wkDays.map(d => {
+            if (!d.isOpenDay) return `${d.label.split(",")[0]}: Closed`;
             const w = d.summary.bestGo ? d.summary.bestGo.text : (d.summary.bestMrg ? `MRG ${d.summary.bestMrg.text}` : "NO-GO");
             return `${d.label.split(",")[0]}: ${d.summary.goCount} GO (${w})`;
           });
@@ -1585,17 +1850,103 @@
       const lines = [`DZ Weather — ${dayLbl} (9a–6p, max ${toUnit(settings.maxWindMph)}/${toUnit(settings.maxGustMph)} ${settings.unit}):`];
       for (const it of ordered) {
         const s = it.summary;
-        const win = s.bestGo ? `Best ${s.bestGo.text}` : (s.bestMrg ? `MRG ${s.bestMrg.text}` : "No GO window");
-        const winds = it.hours.map(h => toUnit(h.windMph)).filter(v => v != null);
-        const gusts = it.hours.map(h => toUnit(h.gustMph)).filter(v => v != null);
+        const win = !it.isOpenDay ? "Closed" : (s.bestGo ? `Best ${s.bestGo.text}` : (s.bestMrg ? `MRG ${s.bestMrg.text}` : "No GO window"));
+        const dayHrs = it.hours.filter(h => h.level !== "dark");
+        const winds = dayHrs.map(h => toUnit(h.windMph)).filter(v => v != null);
+        const gusts = dayHrs.map(h => toUnit(h.gustMph)).filter(v => v != null);
         const wRange = winds.length ? `${Math.min(...winds)}–${Math.max(...winds)} G${Math.max(...gusts)} ${settings.unit}` : "—";
         lines.push(`• ${it.dz.name} (${it.dz.icao}): ${s.text} | ${win} | Wind ${wRange}`);
       }
       return lines.join("\n");
     }
 
-    // Event delegation for collapse/expand, remove, hour selection, and weekend day jump
+    // Radar Drawer controls
+    const radarPanel = document.getElementById("radarPanel");
+    const radarToggleBtn = document.getElementById("radarToggleBtn");
+    function setRadarOpen(open) {
+      radarOpen = open;
+      radarPanel.classList.toggle("open", radarOpen);
+      radarToggleBtn.classList.toggle("active-toggle", radarOpen);
+      if (radarOpen) updateRadarSrc();
+    }
+    radarToggleBtn.addEventListener("click", () => setRadarOpen(!radarOpen));
+    document.getElementById("closeRadarBtn").addEventListener("click", () => setRadarOpen(false));
+    document.querySelectorAll("[data-radar-layer]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        radarLayer = btn.getAttribute("data-radar-layer");
+        document.querySelectorAll("[data-radar-layer]").forEach(b => b.classList.toggle("active", b === btn));
+        updateRadarSrc();
+      });
+    });
+
+    // Edit DZ Modal
+    const editModal = document.getElementById("editDzModal");
+    function openEditDzModal(icao) {
+      const dz = dzList.find(d => d.icao === icao);
+      if (!dz) return;
+      editingIcao = icao;
+      document.getElementById("editDzTitle").textContent = `Edit ${dz.icao}`;
+      document.getElementById("editDzName").value = dz.name;
+      document.getElementById("editDzManifest").value = dz.manifestUrl || "";
+      document.getElementById("editDzSeasonal").checked = !!dz.seasonalClosed;
+      const days = Array.isArray(dz.openDays) ? dz.openDays : ALL_DAYS;
+      document.querySelectorAll("#editDaysPicker .day-chk").forEach(btn => {
+        btn.classList.toggle("on", days.includes(Number(btn.getAttribute("data-dow"))));
+      });
+      editModal.showModal();
+    }
+
+    document.querySelectorAll("#editDaysPicker .day-chk").forEach(btn => {
+      btn.addEventListener("click", () => btn.classList.toggle("on"));
+    });
+
+    document.getElementById("moveDzUpBtn").addEventListener("click", () => {
+      const idx = dzList.findIndex(d => d.icao === editingIcao);
+      if (idx > 0) {
+        [dzList[idx - 1], dzList[idx]] = [dzList[idx], dzList[idx - 1]];
+        saveState();
+        renderAllFromCache();
+        showToast("Moved up");
+      }
+    });
+
+    document.getElementById("moveDzDownBtn").addEventListener("click", () => {
+      const idx = dzList.findIndex(d => d.icao === editingIcao);
+      if (idx >= 0 && idx < dzList.length - 1) {
+        [dzList[idx + 1], dzList[idx]] = [dzList[idx], dzList[idx + 1]];
+        saveState();
+        renderAllFromCache();
+        showToast("Moved down");
+      }
+    });
+
+    document.getElementById("cancelEditDzBtn").addEventListener("click", () => editModal.close());
+    document.getElementById("saveEditDzBtn").addEventListener("click", () => {
+      const dz = dzList.find(d => d.icao === editingIcao);
+      if (!dz) return;
+      const newName = document.getElementById("editDzName").value.trim();
+      if (newName) dz.name = newName;
+      dz.manifestUrl = document.getElementById("editDzManifest").value.trim();
+      dz.seasonalClosed = document.getElementById("editDzSeasonal").checked;
+      dz.openDays = Array.from(document.querySelectorAll("#editDaysPicker .day-chk.on"))
+        .map(b => Number(b.getAttribute("data-dow")));
+      const cached = weatherCache.get(dz.icao);
+      if (cached) cached.dz = dz;
+      saveState();
+      editModal.close();
+      renderAllFromCache();
+      showToast(`Saved ${dz.name}`);
+    });
+
+    // Event delegation on DZ list
     document.getElementById("dzList").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit]");
+      if (editBtn) {
+        e.stopPropagation();
+        openEditDzModal(editBtn.getAttribute("data-edit"));
+        return;
+      }
+
       const removeBtn = e.target.closest("[data-remove]");
       if (removeBtn) {
         e.stopPropagation();
@@ -1604,6 +1955,15 @@
         delete openState[removeIcao];
         weatherCache.delete(removeIcao);
         saveState();
+        renderAllFromCache();
+        return;
+      }
+
+      const manifestBtn = e.target.closest("[data-manifest]");
+      if (manifestBtn) {
+        e.stopPropagation();
+        const icao = manifestBtn.getAttribute("data-manifest");
+        manifestOpenByIcao[icao] = !manifestOpenByIcao[icao];
         renderAllFromCache();
         return;
       }
@@ -1696,7 +2056,7 @@
         }
 
         const meta = await fetchStationMeta(icao);
-        const newDz = { icao, name, state: meta.state || "US" };
+        const newDz = { icao, name, state: meta.state || "US", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" };
         dzList.push(newDz);
         openState[icao] = true;
         saveState();
@@ -1715,9 +2075,10 @@
 
     document.getElementById("unitToggle").addEventListener("click", () => {
       settings.unit = settings.unit === "mph" ? "kt" : "mph";
-      document.getElementById("unitToggle").textContent = `Units: ${settings.unit.toUpperCase()}`;
+      document.getElementById("unitToggle").textContent = settings.unit.toUpperCase();
       saveState();
       renderAllFromCache();
+      if (radarOpen) updateRadarSrc();
     });
 
     const modal = document.getElementById("settingsModal");
@@ -1730,9 +2091,46 @@
       document.getElementById("maxPrecip").value = cfg.maxPrecipPct;
     }
 
+    function refreshHomeStatus() {
+      const el = document.getElementById("homeStatus");
+      const inp = document.getElementById("homeLocInput");
+      if (settings.homeLocation) {
+        inp.value = settings.homeLocation.label;
+        el.textContent = `Active: ${settings.homeLocation.label} (${settings.homeLocation.lat.toFixed(2)}, ${settings.homeLocation.lon.toFixed(2)})`;
+      } else {
+        inp.value = "";
+        el.textContent = "Not set — enter a city or ZIP to show drive-time badges.";
+      }
+    }
+
     document.getElementById("settingsBtn").addEventListener("click", () => {
       populateModalInputs(settings);
+      refreshHomeStatus();
       modal.showModal();
+    });
+
+    document.getElementById("setHomeBtn").addEventListener("click", async () => {
+      const q = document.getElementById("homeLocInput").value.trim();
+      if (!q) return;
+      const el = document.getElementById("homeStatus");
+      el.textContent = `Locating "${q}"...`;
+      try {
+        settings.homeLocation = await geocodePlace(q);
+        saveState();
+        refreshHomeStatus();
+        renderAllFromCache();
+        showToast(`Home set: ${settings.homeLocation.label}`);
+      } catch (err) {
+        el.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    document.getElementById("clearHomeBtn").addEventListener("click", () => {
+      settings.homeLocation = null;
+      saveState();
+      refreshHomeStatus();
+      renderAllFromCache();
+      showToast("Home location cleared");
     });
 
     document.querySelectorAll("[data-preset]").forEach(btn => {
@@ -1759,7 +2157,7 @@
     });
 
     document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
-      dzList = [...DEFAULT_DZS];
+      dzList = normalizeDzList(DEFAULT_DZS);
       settings = { ...DEFAULT_SETTINGS };
       sortBestFirst = false;
       openState = {};
@@ -1771,8 +2169,8 @@
 
     document.getElementById("refreshBtn").addEventListener("click", loadAll);
 
-    // Init: hydrate cached snapshot immediately if available, then refresh live
-    document.getElementById("unitToggle").textContent = `Units: ${settings.unit.toUpperCase()}`;
+    // Init
+    document.getElementById("unitToggle").textContent = settings.unit.toUpperCase();
     renderDayBar();
     if (hydrateFromSnapshot()) {
       renderAllFromCache();
