@@ -567,6 +567,8 @@
 
     @media (max-width: 640px) {
       body { padding: 10px; }
+      .controls { width: 100%; justify-content: space-between; gap: 5px; }
+      .controls button { padding: 6px 8px; font-size: 0.74rem; flex: 1; white-space: nowrap; }
       .mini-strip { display: none; }
       .card-head { padding: 11px 12px; }
       .card-body { padding: 10px 12px 12px; }
@@ -901,6 +903,73 @@
       return { icao: nearest, defaultLabel: `${place.name}${place.admin1 ? ", " + place.admin1 : ""}` };
     }
 
+    function compassToDeg(dir) {
+      if (!dir) return null;
+      const map = { N:0, NNE:22.5, NE:45, ENE:67.5, E:90, ESE:112.5, SE:135, SSE:157.5, S:180, SSW:202.5, SW:225, WSW:247.5, W:270, WNW:292.5, NW:315, NNW:337.5 };
+      const key = String(dir).trim().toUpperCase();
+      return key in map ? map[key] : null;
+    }
+
+    function parseNwsWind(str) {
+      if (!str) return { wind: null, gust: null };
+      const nums = String(str).match(/\d+/g);
+      if (!nums || !nums.length) return { wind: null, gust: null };
+      if (nums.length >= 2) {
+        const low = Number(nums[0]), high = Number(nums[1]);
+        return { wind: Math.round((low + high) / 2), gust: high };
+      }
+      const w = Number(nums[0]);
+      return { wind: w, gust: w };
+    }
+
+    function estimateCloudPctFromText(txt) {
+      const s = String(txt || "").toLowerCase();
+      if (s.includes("overcast") || s.includes("fog") || s.includes("rain") || s.includes("snow") || s.includes("storm") || s.includes("shower")) return 90;
+      if (s.includes("mostly cloudy") || s.includes("cloudy")) return 75;
+      if (s.includes("partly cloudy") || s.includes("partly sunny")) return 45;
+      if (s.includes("mostly sunny") || s.includes("mostly clear") || s.includes("few")) return 20;
+      if (s.includes("sunny") || s.includes("clear")) return 5;
+      return 35;
+    }
+
+    async function fetchNwsHourlyFallback(meta) {
+      const ptRes = await fetch(`https://api.weather.gov/points/${meta.lat.toFixed(4)},${meta.lon.toFixed(4)}`);
+      if (!ptRes.ok) throw new Error("NWS gridpoint unavailable");
+      const ptData = await ptRes.json();
+      const hourlyUrl = ptData?.properties?.forecastHourly;
+      if (!hourlyUrl) throw new Error("NWS hourly URL unavailable");
+      const hRes = await fetch(hourlyUrl);
+      if (!hRes.ok) throw new Error("NWS hourly forecast unavailable");
+      const hJson = await hRes.json();
+      const periods = hJson?.properties?.periods || [];
+      const hourly = {
+        time: [], temperature_2m: [], dew_point_2m: [],
+        precipitation_probability: [], cloud_cover: [], cloud_cover_low: [],
+        wind_speed_10m: [], wind_gusts_10m: [], wind_direction_10m: []
+      };
+      for (const p of periods) {
+        const ts = String(p.startTime || "").slice(0, 16); // "YYYY-MM-DDTHH:00"
+        if (!ts) continue;
+        const { wind, gust } = parseNwsWind(p.windSpeed);
+        const tempF = p.temperature != null ? Number(p.temperature) : null;
+        const dewC = p.dewpoint && p.dewpoint.value != null ? p.dewpoint.value : null;
+        const dewF = dewC != null ? (dewC * 9) / 5 + 32 : (tempF != null ? tempF - 12 : null);
+        const precip = p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value != null
+          ? Number(p.probabilityOfPrecipitation.value) : 0;
+        const cloud = estimateCloudPctFromText(p.shortForecast);
+        hourly.time.push(ts);
+        hourly.temperature_2m.push(tempF);
+        hourly.dew_point_2m.push(dewF);
+        hourly.precipitation_probability.push(precip);
+        hourly.cloud_cover.push(cloud);
+        hourly.cloud_cover_low.push(cloud >= 70 ? Math.round(cloud * 0.7) : null);
+        hourly.wind_speed_10m.push(wind);
+        hourly.wind_gusts_10m.push(gust);
+        hourly.wind_direction_10m.push(compassToDeg(p.windDirection));
+      }
+      return { hourly, _source: "nws" };
+    }
+
     async function fetchStationWeather(dz) {
       const meta = await fetchStationMeta(dz.icao);
       const hourlyFields = [
@@ -914,7 +983,7 @@
 
       const [obsRes, meteoRes, alertsRes] = await Promise.all([
         fetch(`https://api.weather.gov/stations/${dz.icao}/observations/latest`).catch(() => null),
-        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${meta.lat}&longitude=${meta.lon}&hourly=${hourlyFields}&wind_speed_unit=mph&temperature_unit=fahrenheit&forecast_days=${FORECAST_DAYS}&timezone=auto`),
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${meta.lat}&longitude=${meta.lon}&hourly=${hourlyFields}&wind_speed_unit=mph&temperature_unit=fahrenheit&forecast_days=${FORECAST_DAYS}&timezone=auto`).catch(() => null),
         fetch(`https://api.weather.gov/alerts/active?point=${meta.lat.toFixed(4)},${meta.lon.toFixed(4)}`).catch(() => null)
       ]);
 
@@ -934,8 +1003,16 @@
         }));
       }
 
-      if (!meteoRes.ok) throw new Error("Forecast API unavailable");
-      const meteo = await meteoRes.json();
+      let meteo = null;
+      if (meteoRes && meteoRes.ok) {
+        const mJson = await meteoRes.json();
+        if (mJson && mJson.hourly && mJson.hourly.time) {
+          meteo = { ...mJson, _source: "open-meteo" };
+        }
+      }
+      if (!meteo) {
+        meteo = await fetchNwsHourlyFallback(meta);
+      }
       return { dz, meta, obs, meteo, alerts };
     }
 
@@ -1318,11 +1395,22 @@
       ).join("");
 
       const aloftHtml = aloftHr ? (() => {
+        const hasUppers = aloftHr.w3kMph != null || aloftHr.w5kMph != null || aloftHr.w14kMph != null;
+        const coldBadge = aloftHr.exitTempF <= 20 ? `<span class="cold-pill">Gloves / layers</span>` : "";
+        if (!hasUppers) {
+          return `
+            <div class="aloft-bar">
+              <div class="aloft-items">
+                <span class="aloft-tag">NWS FALLBACK @ ${aloftHr.label}</span>
+                <span><strong>Exit Temp (lapse est.):</strong> ~${aloftHr.exitTempF}°F ${coldBadge}</span>
+              </div>
+              <span style="font-size:0.68rem;">Uppers resume when Open-Meteo recovers</span>
+            </div>`;
+        }
         const w3 = aloftHr.w3kMph != null ? `${toUnit(aloftHr.w3kMph)} ${settings.unit} ${degToCompass(aloftHr.d3k)}` : "—";
         const w5 = aloftHr.w5kMph != null ? `${toUnit(aloftHr.w5kMph)} ${settings.unit} ${degToCompass(aloftHr.d5k)}` : "—";
         const w14 = aloftHr.w14kMph != null ? `${toUnit(aloftHr.w14kMph)} ${settings.unit} ${degToCompass(aloftHr.d14k)}` : "—";
         const jrDir = aloftHr.d14k != null ? `${Math.round(aloftHr.d14k)}° (${degToCompass(aloftHr.d14k)})` : "—";
-        const coldBadge = aloftHr.exitTempF <= 20 ? `<span class="cold-pill">Gloves / layers</span>` : "";
         return `
           <div class="aloft-bar">
             <div class="aloft-items">
@@ -1420,9 +1508,13 @@
         ? `Updated ${timeStr} · ${okCount}/${dzList.length} DZs · 9 AM – 6 PM`
         : `${okCount}/${dzList.length} DZs loaded · 9 AM – 6 PM`;
 
+      const anyNwsFallback = Array.from(weatherCache.values()).some(v => v && v.meteo && v.meteo._source === "nws");
       if (isShowingCachedFallback && lastUpdatedTs) {
         const minsAgo = Math.max(1, Math.round((Date.now() - lastUpdatedTs) / 60000));
         cachePill.textContent = `Cached (${minsAgo}m ago)`;
+        cachePill.style.display = "inline-block";
+      } else if (anyNwsFallback) {
+        cachePill.textContent = "NWS Fallback (Open-Meteo busy)";
         cachePill.style.display = "inline-block";
       } else {
         cachePill.style.display = "none";
