@@ -464,6 +464,47 @@
       font-size: 0.68rem;
       font-weight: 600;
     }
+    .pen-pill {
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--amber-bd);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .pen-pill.severe {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.24);
+      border-color: var(--red-bd);
+    }
+    .trend-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .trend-pill.calming { color: var(--green); background: var(--green-bg); }
+    .trend-pill.building { color: var(--amber); background: var(--amber-bg); }
+    .trend-pill.steady { color: var(--muted); background: rgba(148, 163, 184, 0.12); }
+    .wind-arrow {
+      display: inline-block;
+      font-style: normal;
+      line-height: 1;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      margin-right: 2px;
+      vertical-align: -1px;
+    }
+    select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 0.8rem;
+    }
 
     /* Horizontal 9a-6p Hourly Grid */
     .hourly-scroll {
@@ -742,6 +783,15 @@
         <label for="maxPrecip">Max Precip Probability (%)</label>
         <input type="number" id="maxPrecip" min="0" max="100" />
       </div>
+      <div class="modal-row" style="border-top:1px solid var(--border); padding-top:10px;">
+        <label for="canopyProfile">Canopy Penetration (3k–5k ft)</label>
+        <select id="canopyProfile">
+          <option value="20">Student / ~1.0 WL (20 mph)</option>
+          <option value="26">Sport / ~1.3 WL (26 mph)</option>
+          <option value="32">High-Perf / ~1.6+ WL (32 mph)</option>
+          <option value="0">Off</option>
+        </select>
+      </div>
       <div class="modal-field" style="border-top:1px solid var(--border); padding-top:10px;">
         <label for="homeLocInput">Home Location (for drive-time badges)</label>
         <div class="home-row">
@@ -750,6 +800,10 @@
           <button type="button" id="clearHomeBtn" title="Clear Home">✕</button>
         </div>
         <span id="homeStatus" style="font-size:0.72rem; color:var(--muted);"></span>
+      </div>
+      <div class="modal-row" style="border-top:1px solid var(--border); padding-top:10px;">
+        <label>Sync / Share Your Setup</label>
+        <button type="button" id="copySetupLinkBtn">Copy Setup Link</button>
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
@@ -769,7 +823,10 @@
         <input type="text" id="editDzName" />
       </div>
       <div class="modal-field">
-        <label for="editDzManifest">Live Manifest URL (Burble / JumpRun / Custom)</label>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label for="editDzManifest">Live Manifest URL (Burble / JumpRun / Custom)</label>
+          <a id="findBurbleLink" href="#" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:var(--accent); text-decoration:none;">Find on Burble ↗</a>
+        </div>
         <input type="url" id="editDzManifest" placeholder="https://dzm.burblesoft.com/jmp?dz_id=..." />
       </div>
       <div class="modal-field">
@@ -825,8 +882,111 @@
       maxGustMph: 22,
       minBaseFt: 4500,
       maxPrecipPct: 25,
+      canopySpeedMph: 26,
       homeLocation: null // { label, lat, lon }
     };
+
+    const BURBLE_DIRECTORY = [
+      { id: 4661, name: "Skydive Danielson", lat: 41.82, lon: -71.90, keys: ["danielson", "klzd"] },
+      { id: 2921, name: "Skydive New England", lat: 43.39, lon: -70.93, keys: ["new england", "lebanon", "kdaw"] },
+      { id: 417,  name: "Jumptown", lat: 42.57, lon: -72.29, keys: ["jumptown", "orange", "kore"] },
+      { id: 12441, name: "Boston Skydive Center", lat: 41.91, lon: -70.73, keys: ["boston skydive", "plymouth", "kpym"] },
+      { id: 3451, name: "Skydive the Ranch", lat: 41.67, lon: -74.15, keys: ["ranch", "gardiner", "kmgj"] },
+      { id: 57,   name: "Skydive Sussex", lat: 41.20, lon: -74.62, keys: ["sussex", "kfwn"] },
+      { id: 561,  name: "Skydive Cross Keys", lat: 39.71, lon: -75.03, keys: ["cross keys", "williamstown", "17n"] },
+      { id: 390,  name: "Skydive Orange", lat: 38.25, lon: -78.05, keys: ["skydive orange", "komh"] },
+      { id: 1421, name: "Skydive Suffolk", lat: 36.68, lon: -76.60, keys: ["suffolk", "ksfq"] },
+      { id: 125,  name: "Skydive Paraclete XP", lat: 35.02, lon: -79.19, keys: ["paraclete", "raeford", "kfbg", "kmeb"] },
+      { id: 256,  name: "Skydive Carolina", lat: 34.79, lon: -81.20, keys: ["carolina", "chester", "kdcm"] },
+      { id: 396,  name: "Skydive Sebastian", lat: 27.81, lon: -80.50, keys: ["sebastian", "x26", "kvrb"] },
+      { id: 53,   name: "Skydive City Zephyrhills", lat: 28.23, lon: -82.16, keys: ["zephyrhills", "z-hills", "zhills", "kzph"] },
+      { id: 27,   name: "Skydive Chicago", lat: 41.40, lon: -88.79, keys: ["chicago", "ottawa", "kvys"] },
+      { id: 416,  name: "Skydive Twin Cities", lat: 44.99, lon: -92.45, keys: ["twin cities", "baldwin", "krnh"] },
+      { id: 385,  name: "Skydive Utah", lat: 40.61, lon: -112.35, keys: ["utah", "tooele", "ktvy"] },
+      { id: 189,  name: "Skydive Elsinore", lat: 33.63, lon: -117.30, keys: ["elsinore", "kf70", "kral"] },
+      { id: 99,   name: "Skydive Perris", lat: 33.76, lon: -117.22, keys: ["perris", "l65", "krir"] }
+    ];
+
+    function findBurbleMatch(icao, name, lat, lon) {
+      const hay = `${icao || ""} ${name || ""}`.toLowerCase();
+      for (const b of BURBLE_DIRECTORY) {
+        if (b.keys.some(k => hay.includes(k))) {
+          return { url: `https://dzm.burblesoft.com/jmp?dz_id=${b.id}&columns=6&font_size=14&display_menu=1`, name: b.name };
+        }
+      }
+      if (lat != null && lon != null) {
+        let best = null, bestDist = 22;
+        for (const b of BURBLE_DIRECTORY) {
+          const d = haversineMiles(lat, lon, b.lat, b.lon);
+          if (d < bestDist) { bestDist = d; best = b; }
+        }
+        if (best) {
+          return { url: `https://dzm.burblesoft.com/jmp?dz_id=${best.id}&columns=6&font_size=14&display_menu=1`, name: best.name };
+        }
+      }
+      return null;
+    }
+
+    function windArrowHtml(deg) {
+      if (deg == null || isNaN(deg)) return "";
+      const rot = Math.round((deg + 180) % 360);
+      return `<span class="wind-arrow" style="transform:rotate(${rot}deg);" aria-hidden="true">↑</span>`;
+    }
+
+    function computeWindTrend(hours) {
+      const day = hours.filter(h => h.level !== "dark" && h.windMph != null);
+      if (day.length < 4) return null;
+      const mid = Math.floor(day.length / 2);
+      const am = day.slice(0, mid);
+      const pm = day.slice(mid);
+      const avg = arr => arr.reduce((s, h) => s + h.windMph, 0) / arr.length;
+      const diff = avg(pm) - avg(am);
+      if (diff >= 3) return { cls: "building", label: "↗ Building" };
+      if (diff <= -3) return { cls: "calming", label: "↘ Calming" };
+      return { cls: "steady", label: "→ Steady" };
+    }
+
+    function encodeSetupLink() {
+      const payload = {
+        dz: dzList.map(d => ({
+          i: d.icao, n: d.name, s: d.state,
+          o: d.openDays, c: d.seasonalClosed ? 1 : 0, m: d.manifestUrl || ""
+        })),
+        st: settings
+      };
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const base = `${location.origin}${location.pathname}`;
+      return `${base}#setup=${b64}`;
+    }
+
+    function tryImportSetupFromHash() {
+      try {
+        if (!location.hash || !location.hash.startsWith("#setup=")) return false;
+        const b64 = location.hash.slice(7).replace(/-/g, "+").replace(/_/g, "/");
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        if (parsed && Array.isArray(parsed.dz) && parsed.dz.length) {
+          dzList = normalizeDzList(parsed.dz.map(d => ({
+            icao: d.i, name: d.n, state: d.s,
+            openDays: d.o, seasonalClosed: !!d.c, manifestUrl: d.m || ""
+          })));
+          if (parsed.st && typeof parsed.st === "object") {
+            settings = { ...DEFAULT_SETTINGS, ...parsed.st };
+          }
+          openState = {};
+          dzList.forEach((dz, i) => { openState[dz.icao] = i === 0; });
+          saveState();
+          history.replaceState(null, "", location.pathname + location.search);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
 
     const PRESETS = {
       student:      { maxWindMph: 12, maxGustMph: 16, minBaseFt: 5500, maxPrecipPct: 15 },
@@ -1632,6 +1792,8 @@
         : summary.bestMrg
           ? `<span class="window-pill caution">MRG: ${summary.bestMrg.text}</span>`
           : `<span class="window-pill nogo">No GO window</span>`;
+      const trend = computeWindTrend(hours);
+      const trendHtml = trend ? ` · <span class="trend-pill ${trend.cls}">${trend.label}</span>` : "";
 
       const closedBadge = !isOpenDay
         ? `<span class="closed-pill">${dz.seasonalClosed ? "Seasonal Closed" : "Closed"}</span>` : "";
@@ -1667,10 +1829,18 @@
               <span style="font-size:0.68rem;">Uppers resume when Open-Meteo recovers</span>
             </div>`;
         }
-        const w3 = aloftHr.w3kMph != null ? `${toUnit(aloftHr.w3kMph)} ${settings.unit} ${degToCompass(aloftHr.d3k)}` : "—";
-        const w5 = aloftHr.w5kMph != null ? `${toUnit(aloftHr.w5kMph)} ${settings.unit} ${degToCompass(aloftHr.d5k)}` : "—";
-        const w14 = aloftHr.w14kMph != null ? `${toUnit(aloftHr.w14kMph)} ${settings.unit} ${degToCompass(aloftHr.d14k)}` : "—";
-        const jrDir = aloftHr.d14k != null ? `${Math.round(aloftHr.d14k)}° (${degToCompass(aloftHr.d14k)})` : "—";
+        const w3 = aloftHr.w3kMph != null ? `${windArrowHtml(aloftHr.d3k)}${toUnit(aloftHr.w3kMph)} ${settings.unit} ${degToCompass(aloftHr.d3k)}` : "—";
+        const w5 = aloftHr.w5kMph != null ? `${windArrowHtml(aloftHr.d5k)}${toUnit(aloftHr.w5kMph)} ${settings.unit} ${degToCompass(aloftHr.d5k)}` : "—";
+        const w14 = aloftHr.w14kMph != null ? `${windArrowHtml(aloftHr.d14k)}${toUnit(aloftHr.w14kMph)} ${settings.unit} ${degToCompass(aloftHr.d14k)}` : "—";
+        const jrDir = aloftHr.d14k != null ? `${windArrowHtml(aloftHr.d14k)}${Math.round(aloftHr.d14k)}° (${degToCompass(aloftHr.d14k)})` : "—";
+        const canopyCap = Number(settings.canopySpeedMph || 0);
+        const maxCanopyWind = Math.max(aloftHr.w3kMph || 0, aloftHr.w5kMph || 0);
+        let penBadge = "";
+        if (canopyCap > 0 && maxCanopyWind >= canopyCap) {
+          penBadge = `<span class="pen-pill severe" title="3k–5k ft winds (${toUnit(maxCanopyWind)} ${settings.unit}) meet or exceed canopy forward speed">⚠ Back-up risk</span>`;
+        } else if (canopyCap > 0 && maxCanopyWind >= canopyCap * 0.8) {
+          penBadge = `<span class="pen-pill" title="3k–5k ft winds (${toUnit(maxCanopyWind)} ${settings.unit}) near canopy penetration limit">⚠ Long-spot risk</span>`;
+        }
         return `
           <div class="aloft-bar">
             <div class="aloft-items">
@@ -1680,6 +1850,7 @@
               <span><strong>14k ft:</strong> ${w14}</span>
               <span><strong>Jump Run:</strong> ${jrDir}</span>
               <span><strong>Exit Temp:</strong> ${aloftHr.exitTempF}°F ${coldBadge}</span>
+              ${penBadge}
             </div>
             <span style="font-size:0.68rem;">Tap any hour to inspect uppers</span>
           </div>`;
@@ -1692,8 +1863,8 @@
         const isSelected = aloftHr && aloftHr.hr === h.hr;
         const tempSub = h.feelsLikeF != null && h.feelsLikeF < h.tempF ? `Feels ${h.feelsLikeF}°F` : `Dew ${h.dewF}°F`;
         const windSub = h.turbFlag
-          ? `${degToCompass(h.windDir)} <span class="turb-flag">${h.turbFlag}</span>`
-          : `${degToCompass(h.windDir)} (${settings.unit})`;
+          ? `${windArrowHtml(h.windDir)}${degToCompass(h.windDir)} <span class="turb-flag">${h.turbFlag}</span>`
+          : `${windArrowHtml(h.windDir)}${degToCompass(h.windDir)} (${settings.unit})`;
 
         return `
           <div class="h-col ${h.level} ${h.isPast ? "past" : ""} ${isSelected ? "selected-hr" : ""}" data-select-hr="${dz.icao}:${h.hr}" title="${h.label}: ${h.reasons.length ? h.reasons.join(", ") : "Within limits"} · Exit ~${h.exitTempF}°F">
@@ -1731,7 +1902,7 @@
             <span class="chevron">▸</span>
             <div class="dz-info">
               <div class="dz-title">${escHtml(dz.name)} <span class="dz-icao">(${dz.icao})</span> ${closedBadge} ${alertBadge}</div>
-              <div class="dz-sub">${windowCallout}${driveTxt ? ` · <span class="drive-tag">${escHtml(driveTxt)}</span>` : ""} · ${escHtml(meta.stationName)}</div>
+              <div class="dz-sub">${windowCallout}${trendHtml}${driveTxt ? ` · <span class="drive-tag">${escHtml(driveTxt)}</span>` : ""} · ${escHtml(meta.stationName)}</div>
             </div>
           </div>
           <div class="head-right">
@@ -1887,6 +2058,7 @@
       document.getElementById("editDzTitle").textContent = `Edit ${dz.icao}`;
       document.getElementById("editDzName").value = dz.name;
       document.getElementById("editDzManifest").value = dz.manifestUrl || "";
+      document.getElementById("findBurbleLink").href = `https://www.google.com/search?q=${encodeURIComponent(`site:dzm.burblesoft.com "${dz.name}"`)}`;
       document.getElementById("editDzSeasonal").checked = !!dz.seasonalClosed;
       const days = Array.isArray(dz.openDays) ? dz.openDays : ALL_DAYS;
       document.querySelectorAll("#editDaysPicker .day-chk").forEach(btn => {
@@ -2055,8 +2227,14 @@
         }
 
         const meta = await fetchStationMeta(icao);
-        const newDz = { icao, name, state: meta.state || "US", openDays: ALL_DAYS, seasonalClosed: false, manifestUrl: "" };
+        const burbleMatch = findBurbleMatch(icao, name, meta.lat, meta.lon);
+        const newDz = {
+          icao, name, state: meta.state || "US",
+          openDays: ALL_DAYS, seasonalClosed: false,
+          manifestUrl: burbleMatch ? burbleMatch.url : ""
+        };
         dzList.push(newDz);
+        if (burbleMatch) showToast(`Auto-linked Burble: ${burbleMatch.name}`);
         openState[icao] = true;
         saveState();
 
@@ -2088,6 +2266,8 @@
       document.getElementById("maxGust").value = Math.round(cfg.maxGustMph * factor);
       document.getElementById("minBase").value = cfg.minBaseFt;
       document.getElementById("maxPrecip").value = cfg.maxPrecipPct;
+      const cp = document.getElementById("canopyProfile");
+      if (cp) cp.value = String(cfg.canopySpeedMph != null ? cfg.canopySpeedMph : (settings.canopySpeedMph ?? 26));
     }
 
     function refreshHomeStatus() {
@@ -2150,6 +2330,7 @@
       settings.maxGustMph = Number(document.getElementById("maxGust").value) * invFactor;
       settings.minBaseFt = Number(document.getElementById("minBase").value);
       settings.maxPrecipPct = Number(document.getElementById("maxPrecip").value);
+      settings.canopySpeedMph = Number(document.getElementById("canopyProfile").value);
       saveState();
       modal.close();
       renderAllFromCache();
@@ -2168,13 +2349,31 @@
 
     document.getElementById("refreshBtn").addEventListener("click", loadAll);
 
+    document.getElementById("copySetupLinkBtn").addEventListener("click", async () => {
+      const url = encodeSetupLink();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Setup link copied!");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Setup link copied!");
+      }
+    });
+
     // Init
+    const importedShared = tryImportSetupFromHash();
     document.getElementById("unitToggle").textContent = settings.unit.toUpperCase();
     renderDayBar();
     if (hydrateFromSnapshot()) {
       renderAllFromCache();
     }
     loadAll();
+    if (importedShared) showToast("Loaded shared DZ Weather setup!");
   </script>
 </body>
 </html>
